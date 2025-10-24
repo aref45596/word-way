@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - الدرس الثاني: كلمات جديدة</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{transition:0.3s;background:#f8f5ff;color:#222;}
+body.dark{background:#1a1625;color:#f5f5f5;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:#8a2be2;color:white;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+h1{font-size:1.8rem;}
+.theme-toggle,.back-btn{cursor:pointer;background:none;border:2px solid #fff;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#fff;transition:0.3s;margin-left:10px;}
+.theme-toggle:hover,.back-btn:hover{background:#fff;color:#8a2be2;}
+main{padding:30px;text-align:center;}
+.word-box{background:#efe6ff;border-radius:15px;box-shadow:0 2px 15px rgba(0,0,0,0.1);padding:20px;margin:15px auto;max-width:350px;transition:0.3s;}
+body.dark .word-box{background:rgba(138,43,226,0.15);}
+.word{font-size:1.6rem;color:#8a2be2;margin-bottom:8px;}
+button{background:#8a2be2;color:white;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-size:1rem;margin-top:10px;transition:0.3s;}
+button:hover{background:#7320b6;transform:scale(1.05);}
+.next-btn{margin-top:30px;background:#ff7f50;}
+.next-btn:hover{background:#e0663f;}
+.quiz-btn{background:#20b2aa;}
+.quiz-btn:hover{background:#18958e;}
+.quiz-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;z-index:999;}
+.quiz-window{background:white;border-radius:20px;max-width:500px;width:90%;padding:30px;text-align:center;position:relative;}
+body.dark .quiz-window{background:#2a2438;color:#fff;}
+.timer{position:absolute;top:15px;right:20px;font-weight:bold;color:#8a2be2;}
+.progress-bar{width:100%;background:#ddd;border-radius:10px;overflow:hidden;margin-top:20px;height:15px;}
+.progress{height:100%;width:0%;background:#8a2be2;transition:0.3s;}
+.fade{animation:fade 0.8s ease-in-out;}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body class="light">
+<header>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button class="back-btn" onclick="goBack()">⬅️ رجوع</button>
+    <h1>Word Way - الدرس الثاني: كلمات جديدة</h1>
+  </div>
+  <button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+  <h2 id="greeting">👋 أهلاً بك مجددًا!</h2>
+  <div id="wordsContainer"></div>
+
+  <div id="quizResult"></div>
+
+  <button id="quizBtn" class="quiz-btn" onclick="openQuiz()">🧠 إمتحان سريع</button>
+
+  <button class="next-btn" onclick="goNextLesson()">➡️ الدرس الثالث</button>
+</main>
+
+<!-- نافذة الامتحان -->
+<div class="quiz-overlay" id="quizOverlay">
+  <div class="quiz-window fade" id="quizWindow">
+    <div id="quizContent">
+      <p id="quizText1">أنت الآن على استعداد لأمتحان سريع بالكلمات التي تعلمتها سابقاً</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// تحية المستخدم
+const name = localStorage.getItem('userName') || 'صديقي';
+document.getElementById('greeting').textContent = `${name}! هيا لنتعلم بعض الكلمات الجديدة.`;
+
+// تغيير الثيم
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){body.className=savedTheme;toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';}
+toggle.addEventListener('click',()=>{
+ if(body.classList.contains('light')){
+   body.classList.replace('light','dark');
+   toggle.textContent='☀️ الوضع الفاتح';
+   localStorage.setItem('theme','dark');
+ }else{
+   body.classList.replace('dark','light');
+   toggle.textContent='🌙 الوضع الغامق';
+   localStorage.setItem('theme','light');
+ }
+});
+
+// كلمات الدرس
+const words=[
+  ['accomplish','إنجاز'],
+  ['determine','يُحدد / يقرر'],
+  ['expand','يتوسّع'],
+  ['significant','مهم / ذو شأن'],
+  ['challenge','تحدٍّ'],
+  ['achievement','إنجاز / نجاح'],
+  ['contribute','يُساهم']
+];
+
+const container=document.getElementById('wordsContainer');
+words.forEach(w=>{
+  const div=document.createElement('div');
+  div.className='word-box';
+  div.innerHTML=`<div class="word">${w[0]}</div>
+  <div class="meaning">📖 ${w[1]}</div>
+  <button onclick="speakWord('${w[0]}')">🔊 نطق الكلمة</button>`;
+  container.appendChild(div);
+});
+
+function speakWord(w){
+  const utter=new SpeechSynthesisUtterance(w);
+  utter.lang='en-US';
+  utter.rate=0.7;
+  speechSynthesis.speak(utter);
+}
+
+// رجوع للقسم
+function goBack(){window.location.href='level_weak.html';}
+// درس التالي
+function goNextLesson(){window.location.href='lessonw3.html';}
+
+// نافذة الكويز
+const quizOverlay=document.getElementById('quizOverlay');
+const quizWindow=document.getElementById('quizWindow');
+const quizContent=document.getElementById('quizContent');
+const quizBtn=document.getElementById('quizBtn');
+const quizResult=document.getElementById('quizResult');
+
+function openQuiz(){
+  quizOverlay.style.display='flex';
+  body.style.pointerEvents='none';
+  quizOverlay.style.pointerEvents='auto';
+  setTimeout(()=>{
+    quizContent.innerHTML=`<p id="quizText2" class="fade">مدة الإمتحان 3 دقائق ومكون من 5 أسئلة متعددة الأختيار</p>`;
+  },2500);
+  setTimeout(()=>{
+    quizContent.innerHTML=`<button onclick="startCountdown()">ابدأ</button>`;
+  },5000);
+}
+
+function startCountdown(){
+  quizContent.innerHTML=`<h2 class="fade" id="countdown"></h2>`;
+  let c=3;
+  const interval=setInterval(()=>{
+    quizContent.querySelector('#countdown').textContent=c;
+    c--;
+    if(c<0){
+      clearInterval(interval);
+      startQuiz();
+    }
+  },700);
+}
+
+const questions=[
+  {q:"What does 'accomplish' mean?",a:['ينسى','ينجز','يفشل','يتحدث'],c:1},
+  {q:"What is the meaning of 'expand'?",a:['يقلل','يتوسع','يخفي','يغير'],c:1},
+  {q:"Choose the correct meaning of 'significant'",a:['مهم','مضحك','قصير','غامض'],c:0},
+  {q:"'Challenge' means:",a:['راحة','سعادة','تحدٍّ','ألم'],c:2},
+  {q:"'Contribute' means:",a:['يساهم','يمنع','يشتري','يكتب'],c:0}
+];
+
+let current=0,score=0,timeLeft=180,timer;
+
+function startQuiz(){
+  quizContent.innerHTML=`<div class='timer' id='timer'>3:00</div><div id='qContainer'></div>`;
+  showQuestion();
+  timer=setInterval(()=>{
+    timeLeft--;
+    let min=Math.floor(timeLeft/60);
+    let sec=timeLeft%60;
+    document.getElementById('timer').textContent=`${min}:${sec.toString().padStart(2,'0')}`;
+    if(timeLeft<=0){
+      clearInterval(timer);
+      quizEnd(false);
+    }
+  },1000);
+}
+
+function showQuestion(){
+  const q=questions[current];
+  const qDiv=document.getElementById('qContainer');
+  qDiv.classList.add('fade');
+  qDiv.innerHTML=`<h3>${q.q}</h3>
+  ${q.a.map((ans,i)=>`<div><input type='radio' name='q' value='${i}' id='opt${i}'><label for='opt${i}'> ${ans}</label></div>`).join('')}
+  <div style='margin-top:20px;'>
+    ${current>0?`<button onclick='prevQ()'>السؤال السابق</button>`:''}
+    ${current<questions.length-1?`<button onclick='nextQ()'>السؤال التالي</button>`:`<button onclick='calcResult()'>حساب النتيجة</button>`}
+  </div>`;
+}
+
+function nextQ(){
+  const sel=document.querySelector('input[name="q"]:checked');
+  if(sel && parseInt(sel.value)===questions[current].c) score++;
+  current++;
+  showQuestion();
+}
+function prevQ(){current--;showQuestion();}
+
+function calcResult(){
+  clearInterval(timer);
+  quizContent.innerHTML=`<h3>جارٍ حساب نتيجة إجاباتك على الأسئلة...</h3>
+  <div class='progress-bar'><div class='progress' id='progress'></div></div>`;
+  let width=0;
+  const load=setInterval(()=>{
+    width+=5;document.getElementById('progress').style.width=width+'%';
+    if(width>=100){clearInterval(load);quizEnd(true);}
+  },100);
+}
+
+function quizEnd(finished){
+  let msg="";
+  if(!finished){
+    msg=`<h3>للأسف ${name}، إنتهى وقت الإمتحان 😢 حاول في المرة القادمة.</h3>`;
+  }else{
+    msg=`<h3>نتيجتك ${score}/5 🎯</h3>`;
+  }
+  quizContent.innerHTML=msg+`<button onclick='closeQuiz(${finished})'>تم</button>`;
+}
+
+function closeQuiz(finished){
+  quizOverlay.style.display='none';
+  body.style.pointerEvents='auto';
+  if(finished){
+    quizBtn.style.display='none';
+    quizResult.innerHTML=`<h3>نتيجتك ${score}/5 ✅</h3>`;
+  }else{
+    quizBtn.style.display='none';
+    quizResult.innerHTML=`<h3>${name}! لم تحصل على نتيجة ⏳</h3>`;
+  }
+}
+</script>
+</body>
+</html>

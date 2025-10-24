@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - الدرس الثامن: امتحان الكلمات</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{transition:0.3s;background:#f0f8ff;color:#222;}
+body.dark{background:#121212;color:#f5f5f5;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:#1e90ff;color:white;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+body.dark header{background:#0d3b66;}
+h1{font-size:1.8rem;}
+.theme-toggle{cursor:pointer;background:none;border:2px solid #fff;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#fff;transition:0.3s;}
+.theme-toggle:hover{background:#fff;color:#1e90ff;}
+body.dark .theme-toggle:hover{color:#0d3b66;}
+main{padding:30px;max-width:900px;margin:auto;text-align:center;}
+.note{color:#ff4444;font-size:1.1rem;text-align:center;margin-bottom:20px;}
+body.dark .note{color:#ff8888;}
+.quiz-box{background:#e6f2ff;border-radius:15px;padding:20px;box-shadow:0 0 15px rgba(0,0,0,0.1);margin-bottom:20px;text-align:right;}
+body.dark .quiz-box{background:#1a2a3a;}
+button{background:#1e90ff;color:white;border:none;padding:10px 25px;border-radius:10px;cursor:pointer;transition:0.3s;margin:5px;}
+button:hover{background:#187bcd;transform:scale(1.05);}
+body.dark button{background:#0d3b66;}
+body.dark button:hover{background:#064374;}
+.progress-bar{width:100%;height:15px;background:#ddd;border-radius:10px;margin:10px 0;}
+.progress-fill{height:15px;background:#1e90ff;border-radius:10px;width:0%;transition:0.5s;}
+.timer{font-size:1rem;font-weight:bold;text-align:right;margin-bottom:10px;}
+.end-section{text-align:center;margin-top:30px;}
+.highlight{color:#ff4500;font-weight:bold;}
+</style>
+</head>
+<body class="light">
+
+<header>
+<h1>Word Way - الدرس الثامن: امتحان الكلمات</h1>
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+<h2>اختبار سريع للمفردات السابقة</h2>
+
+<div id="quizIntro" class="quiz-box">
+  <p>أهلاً <span id="userName"></span>! هذا امتحان قصير لتقييم ما تعلمته من الكلمات والمفردات السابقة.</p>
+  <p>مدة الامتحان: 3 دقائق، مكون من 12 سؤال.</p>
+  <button onclick="startQuiz()">أبدأ الامتحان</button>
+</div>
+
+<div id="quizContainer" style="display:none;">
+  <div class="timer" id="quizTimer">03:00</div>
+  <div id="questionArea"></div>
+  <div id="navButtons"></div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div id="endSection" class="end-section" style="display:none;">
+  <p id="resultText"></p>
+  <button onclick="goNextLesson()">➡️ الدرس التاسع</button>
+</div>
+
+<script>
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){body.className=savedTheme;toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';}
+toggle.addEventListener('click',()=>{
+  if(body.classList.contains('light')){body.classList.replace('light','dark');toggle.textContent='☀️ الوضع الفاتح';localStorage.setItem('theme','dark');}
+  else{body.classList.replace('dark','light');toggle.textContent='🌙 الوضع الغامق';localStorage.setItem('theme','light');}
+});
+
+document.getElementById('userName').textContent = localStorage.getItem('userName')||'صديقي';
+
+// اسئلة الامتحان (12 سؤال)
+const questions=[
+{type:'multiple',q:'ما معنى كلمة "car"?',options:['سيارة','قطة','شجرة','منزل'],answer:0},
+{type:'multiple',q:'ما معنى كلمة "cat"?',options:['كلب','قطة','كتاب','قمر'],answer:1},
+{type:'fill',q:'أكمل الفراغ: I ___ to school',answer:'go'},
+{type:'multiple',q:'اختر الكلمة الصحيحة: "They ___ playing."',options:['is','are','am','be'],answer:1},
+{type:'fill',q:'أكمل الفراغ: She ___ a book',answer:'has'},
+{type:'multiple',q:'ما معنى كلمة "sky"?',options:['سماء','قمر','شمس','بيت'],answer:0},
+{type:'multiple',q:'ما معنى كلمة "game"?',options:['لعبة','كرة','قلم','حديقة'],answer:0},
+{type:'fill',q:'أكمل الفراغ: He ___ happy',answer:'is'},
+{type:'multiple',q:'ما معنى كلمة "apple"?',options:['قلم','تفاحة','كتاب','سيارة'],answer:1},
+{type:'multiple',q:'ما معنى كلمة "dog"?',options:['قطة','كلب','شمس','نهر'],answer:1},
+{type:'fill',q:'أكمل الفراغ: We ___ water',answer:'need'},
+{type:'multiple',q:'ما معنى كلمة "tree"?',options:['شجرة','قلم','بيت','نجمة'],answer:0}
+];
+
+let currentQuestion=0;
+let userAnswers=[];
+let quizInterval;
+let quizSeconds=180;
+
+function startQuiz(){
+  document.getElementById('quizIntro').style.display='none';
+  document.getElementById('quizContainer').style.display='block';
+  showQuestion();
+  startTimer();
+}
+
+function startTimer(){
+  quizInterval=setInterval(()=>{
+    quizSeconds--;
+    if(quizSeconds<=0){clearInterval(quizInterval);finishQuiz('انتهى الوقت!');}
+    const min=Math.floor(quizSeconds/60).toString().padStart(2,'0');
+    const sec=(quizSeconds%60).toString().padStart(2,'0');
+    document.getElementById('quizTimer').textContent=`${min}:${sec}`;
+  },1000);
+}
+
+function showQuestion(){
+  const q=questions[currentQuestion];
+  const area=document.getElementById('questionArea');
+  area.innerHTML='';
+  const qDiv=document.createElement('div');
+  qDiv.className='quiz-box';
+  qDiv.innerHTML=`<p>${q.type==='multiple'?'سؤال متعدد الأختيارات':'املأ الفراغ'}: ${q.q}</p>`;
+  if(q.type==='multiple'){
+    q.options.forEach((opt,i)=>{
+      const btn=document.createElement('button');
+      btn.textContent=opt;
+      btn.onclick=()=>{userAnswers[currentQuestion]=i; highlightSelection(btn); updateNav();}
+      qDiv.appendChild(btn);
+    });
+  }else if(q.type==='fill'){
+    const input=document.createElement('input');
+    input.type='text';
+    input.style.padding='8px';
+    input.style.borderRadius='8px';
+    input.style.width='200px';
+    input.style.marginTop='10px';
+    input.oninput=()=>{userAnswers[currentQuestion]=input.value;}
+    qDiv.appendChild(input);
+  }
+  area.appendChild(qDiv);
+  showNavButtons();
+  updateProgress();
+}
+
+function highlightSelection(btn){
+  btn.style.border='2px solid #222';
+  btn.style.transform='scale(1.05)';
+}
+
+function showNavButtons(){
+  const nav=document.getElementById('navButtons');
+  nav.innerHTML='';
+  if(currentQuestion>0){
+    const prevBtn=document.createElement('button');
+    prevBtn.textContent='السؤال السابق';
+    prevBtn.onclick=()=>{currentQuestion--;showQuestion();}
+    nav.appendChild(prevBtn);
+  }
+  if(currentQuestion<questions.length-1){
+    const nextBtn=document.createElement('button');
+    nextBtn.textContent='السؤال التالي';
+    nextBtn.onclick=()=>{currentQuestion++;showQuestion();}
+    nav.appendChild(nextBtn);
+  }else{
+    const finishBtn=document.createElement('button');
+    finishBtn.textContent='حساب النتيجة';
+    finishBtn.onclick=()=>{finishQuiz();};
+    nav.appendChild(finishBtn);
+  }
+}
+
+function updateProgress(){
+  const fill=document.getElementById('progressFill');
+  fill.style.width=`${((currentQuestion+1)/questions.length)*100}%`;
+}
+
+function updateNav(){showNavButtons();}
+
+function finishQuiz(msg){
+  clearInterval(quizInterval);
+  document.getElementById('quizContainer').style.display='none';
+  const end=document.getElementById('endSection');
+  end.style.display='block';
+  if(msg){document.getElementById('resultText').textContent=msg;}
+  else{
+    let score=0;
+    questions.forEach((q,i)=>{
+      if(q.type==='multiple' && userAnswers[i]===q.answer) score++;
+      else if(q.type==='fill' && userAnswers[i].toLowerCase()===q.answer) score++;
+    });
+    document.getElementById('resultText').textContent=`لقد حصلت على ${score} من ${questions.length} إجابة صحيحة 🎉`;
+  }
+}
+
+function goNextLesson(){window.location.href='lessonw9.html';}
+</script>
+</body>
+</html>

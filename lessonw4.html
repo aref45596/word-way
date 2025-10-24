@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - الدرس الرابع</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{background:linear-gradient(135deg,#a18cd1,#fbc2eb);display:flex;justify-content:center;align-items:center;height:100vh;transition:0.3s;}
+body.dark{background:linear-gradient(135deg,#2b1055,#7597de);}
+.container{background:white;border-radius:25px;box-shadow:0 0 25px rgba(0,0,0,0.2);width:400px;max-width:90%;padding:25px;text-align:center;transition:0.4s all ease;}
+body.dark .container{background:#1e1e1e;color:#f5f5f5;box-shadow:0 0 25px rgba(255,255,255,0.1);}
+h1{color:#6c63ff;margin-bottom:15px;}
+.question-box{margin:20px 0;padding:15px;border-radius:15px;background:#f1efff;transition:0.3s;}
+body.dark .question-box{background:#2f2f5f;}
+.answer-btn{background:#6c63ff;color:white;border:none;padding:10px 15px;border-radius:10px;margin:8px;cursor:pointer;transition:0.3s;}
+.answer-btn:hover{transform:scale(1.08);background:#5848e0;}
+.control-btn{background:#ff7f50;color:white;border:none;padding:10px 20px;border-radius:10px;margin:10px;cursor:pointer;transition:0.3s;}
+.control-btn:hover{background:#e0663f;transform:scale(1.08);}
+#timer{font-weight:bold;margin:10px 0;color:#444;}
+body.dark #timer{color:#fff;}
+.progress-bar{width:100%;height:10px;background:#ddd;border-radius:10px;margin-top:10px;}
+.progress-fill{height:10px;background:#6c63ff;border-radius:10px;width:0%;transition:0.5s;}
+input[type=text]{padding:8px;width:80%;border:2px solid #6c63ff;border-radius:8px;margin-top:10px;}
+.end-section p{font-size:1.1rem;margin:15px 0;}
+.fade{animation:fadeIn 0.8s ease;}
+@keyframes fadeIn{from{opacity:0;transform:scale(0.9);}to{opacity:1;transform:scale(1);}}
+.theme-toggle{position:absolute;top:15px;left:15px;cursor:pointer;background:none;border:2px solid #fff;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#fff;transition:0.3s;}
+.theme-toggle:hover{background:#fff;color:#6c63ff;}
+</style>
+</head>
+<body class="light">
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+
+<div class="container fade" id="quizBox">
+  <h1>🎯 الدرس الرابع: الكويز</h1>
+  <div id="welcomeSection">
+    <p style="font-size:1.1rem;">مرحباً بك في اختبار سريع لتقييم ما تعلمته! ⏳</p>
+    <p style="margin-top:10px;">المدة: <b>دقيقتان</b> فقط 🕒</p>
+    <button class="control-btn" onclick="startQuiz()">ابدأ الامتحان</button>
+  </div>
+
+  <div id="quizContainer" style="display:none;">
+    <div id="timer">02:00</div>
+    <div id="questionArea"></div>
+    <div id="navButtons"></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div id="endSection" class="end-section" style="display:none;">
+    <p id="resultText"></p>
+    <button class="control-btn" onclick="restartQuiz()">🔁 إعادة</button>
+    <button class="control-btn" onclick="nextLesson()">➡️ الدرس الخامس</button>
+  </div>
+</div>
+
+<script>
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){body.className=savedTheme;toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';}
+toggle.addEventListener('click',()=>{if(body.classList.contains('light')){body.classList.replace('light','dark');toggle.textContent='☀️ الوضع الفاتح';localStorage.setItem('theme','dark');}else{body.classList.replace('dark','light');toggle.textContent='🌙 الوضع الغامق';localStorage.setItem('theme','light');}});
+
+const questions=[
+  {type:'multiple',q:'اختر المعنى الصحيح لكلمة "apple"',options:['تفاحة','قلم','كتاب','سيارة'],answer:0},
+  {type:'fill',q:'أكمل الفراغ: I ___ to school',answer:'go'},
+  {type:'multiple',q:'اختر الجملة الصحيحة: "He ___ happy."',options:['is','are','am','was'],answer:0},
+  {type:'fill',q:'أكمل الفراغ: She ___ a book',answer:'has'},
+  {type:'multiple',q:'اختر الكلمة الصحيحة للجملة: "They ___ playing."',options:['is','are','am','be'],answer:1},
+];
+
+let currentQuestion=0;
+let userAnswers=[];
+let timerInterval;
+let totalSeconds=120;
+
+function startQuiz(){
+  document.getElementById('welcomeSection').style.display='none';
+  document.getElementById('quizContainer').style.display='block';
+  showQuestion();
+  startTimer();
+}
+
+function startTimer(){
+  timerInterval=setInterval(()=>{
+    totalSeconds--;
+    if(totalSeconds<=0){clearInterval(timerInterval);finishQuiz();}
+    const min=Math.floor(totalSeconds/60).toString().padStart(2,'0');
+    const sec=(totalSeconds%60).toString().padStart(2,'0');
+    document.getElementById('timer').textContent=`${min}:${sec}`;
+  },1000);
+}
+
+function showQuestion(){
+  const q=questions[currentQuestion];
+  const area=document.getElementById('questionArea');
+  area.innerHTML='';
+  const qDiv=document.createElement('div');
+  qDiv.className='question-box fade';
+  qDiv.innerHTML=`<p>${q.type==='multiple'?'سؤال متعدد الأختيارات':'املأ الفراغ'}:<br>${q.q}</p>`;
+  if(q.type==='multiple'){
+    q.options.forEach((opt,i)=>{
+      const btn=document.createElement('button');
+      btn.className='answer-btn';
+      btn.textContent=opt;
+      btn.onclick=()=>{userAnswers[currentQuestion]=i;highlight(btn);};
+      qDiv.appendChild(btn);
+    });
+  }else{
+    const input=document.createElement('input');
+    input.type='text';
+    input.placeholder='اكتب الإجابة هنا...';
+    input.oninput=()=>{userAnswers[currentQuestion]=input.value;};
+    qDiv.appendChild(input);
+  }
+  area.appendChild(qDiv);
+  showNav();
+  updateProgress();
+}
+
+function highlight(btn){
+  [...document.querySelectorAll('.answer-btn')].forEach(b=>b.style.border='none');
+  btn.style.border='2px solid #000';
+}
+
+function showNav(){
+  const nav=document.getElementById('navButtons');
+  nav.innerHTML='';
+  if(currentQuestion>0){
+    const prev=document.createElement('button');
+    prev.className='control-btn';
+    prev.textContent='السابق';
+    prev.onclick=()=>{currentQuestion--;showQuestion();};
+    nav.appendChild(prev);
+  }
+  if(currentQuestion<questions.length-1){
+    const next=document.createElement('button');
+    next.className='control-btn';
+    next.textContent='التالي';
+    next.onclick=()=>{currentQuestion++;showQuestion();};
+    nav.appendChild(next);
+  }else{
+    const finish=document.createElement('button');
+    finish.className='control-btn';
+    finish.textContent='📊 حساب النتيجة';
+    finish.onclick=()=>finishQuiz();
+    nav.appendChild(finish);
+  }
+}
+
+function updateProgress(){
+  document.getElementById('progressFill').style.width=`${((currentQuestion+1)/questions.length)*100}%`;
+}
+
+function finishQuiz(){
+  clearInterval(timerInterval);
+  document.getElementById('quizContainer').style.display='none';
+  const end=document.getElementById('endSection');
+  end.style.display='block';
+  let score=0;
+  questions.forEach((q,i)=>{
+    if(q.type==='multiple' && userAnswers[i]===q.answer)score++;
+    else if(q.type==='fill' && userAnswers[i]?.toLowerCase()===q.answer)score++;
+  });
+  document.getElementById('resultText').textContent=`نتيجتك: ${score} من ${questions.length} 🎯`;
+}
+
+function restartQuiz(){
+  currentQuestion=0;
+  userAnswers=[];
+  totalSeconds=120;
+  document.getElementById('endSection').style.display='none';
+  document.getElementById('quizContainer').style.display='block';
+  showQuestion();
+  startTimer();
+}
+
+function nextLesson(){
+  window.location.href='lessonw5.html';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Way - الأحرف الإنجليزية</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo', sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top,#101020,#000);
+      color:#fff; min-height:100vh; padding:20px; display:flex; flex-direction:column; align-items:center;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    header { text-align:center; padding:20px; width:100%; display:flex; justify-content:space-between; align-items:center; }
+    header h1 { font-size:2rem; color:#0ff; text-shadow:0 0 10px #0ff,0 0 20px #0ff; }
+
+    .theme-btn, .home-btn {
+      padding:6px 12px; border:none; border-radius:8px; cursor:pointer;
+      font-size:0.9rem; margin:0 5px; transition:0.3s;
+    }
+
+    .theme-btn { background:#6c63ff; color:#fff; }
+    .theme-btn:hover { background:#5848e0; transform:scale(1.05); }
+
+    .home-btn { background:#0ff; color:#000; }
+    .home-btn:hover { background:#0aa; transform:scale(1.05); }
+
+    .letters { display:grid; grid-template-columns: repeat(auto-fill,minmax(80px,1fr)); gap:15px; max-width:700px; margin:30px auto; }
+    .letter-box {
+      background: rgba(0,255,255,0.1);
+      padding:15px;
+      border-radius:12px;
+      text-align:center;
+      transition:0.3s;
+      cursor:pointer;
+      display:flex; flex-direction:column; align-items:center;
+    }
+    .letter-box:hover { background: rgba(0,255,255,0.3); transform:scale(1.05); }
+    .letter-box span { display:block; font-size:1.5rem; margin-bottom:5px; }
+    .letter-box small { font-size:1rem; color:#ccc; margin-bottom:10px; }
+    .letter-box button {
+      padding:6px 12px; border:none; border-radius:8px;
+      background:#6c63ff; color:#fff; cursor:pointer;
+      font-size:0.9rem; transition:0.3s;
+    }
+    .letter-box button:hover { background:#5848e0; transform:scale(1.05); }
+
+    /* الثيم الفاتح */
+    body.light { background:#fdfdfd; color:#222; }
+    body.light .letter-box { background: rgba(108,99,255,0.1); }
+    body.light .letter-box:hover { background: rgba(108,99,255,0.3); }
+    body.light .letter-box button { background:#6c63ff; color:#fff; }
+    body.light .theme-btn { background:#6c63ff; color:#fff; }
+    body.light .home-btn { background:#6c63ff; color:#fff; }
+  </style>
+</head>
+<body class="dark">
+  <header>
+    <h1>Word Way - الأحرف الإنجليزية</h1>
+    <div>
+      <button class="theme-btn" id="themeToggle">🌙 الوضع الغامق</button>
+      <button class="home-btn" onclick="location.href='index.html'">🏠 الرئيسية</button>
+    </div>
+  </header>
+
+  <main class="letters" id="lettersContainer">
+    <!-- الأحرف سيتم توليدها بواسطة JS -->
+  </main>
+
+  <script>
+    // الأحرف
+    const lettersContainer = document.getElementById('lettersContainer');
+
+    const letters = [
+      {char:"A", ar:"إي"}, {char:"B", ar:"بي"}, {char:"C", ar:"سي"}, {char:"D", ar:"دي"},
+      {char:"E", ar:"إي"}, {char:"F", ar:"إف"}, {char:"G", ar:"جي"}, {char:"H", ar:"اتش"},
+      {char:"I", ar:"آي"}, {char:"J", ar:"جيه"}, {char:"K", ar:"كي"}, {char:"L", ar:"إل"},
+      {char:"M", ar:"إم"}, {char:"N", ar:"إن"}, {char:"O", ar:"أو"}, {char:"P", ar:"بي"},
+      {char:"Q", ar:"كيو"}, {char:"R", ar:"آر"}, {char:"S", ar:"إس"}, {char:"T", ar:"تي"},
+      {char:"U", ar:"يو"}, {char:"V", ar:"في"}, {char:"W", ar:"دبليو"}, {char:"X", ar:"إكس"},
+      {char:"Y", ar:"واي"}, {char:"Z", ar:"زد"}
+    ];
+
+    letters.forEach(letter => {
+      const div = document.createElement('div');
+      div.className = 'letter-box';
+      div.innerHTML = `
+        <span>${letter.char}</span>
+        <small>${letter.ar}</small>
+        <button onclick="speakLetter('${letter.char}')">🔊 نطق</button>
+      `;
+      lettersContainer.appendChild(div);
+    });
+
+    function speakLetter(letter){
+      const utterance = new SpeechSynthesisUtterance(letter);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.8;
+      speechSynthesis.speak(utterance);
+    }
+
+    // زر تغيير الثيم
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', ()=>{
+      document.body.classList.toggle('light');
+      document.body.classList.toggle('dark');
+      themeToggle.textContent = document.body.classList.contains('light') ? '☀️ الوضع الفاتح' : '🌙 الوضع الغامق';
+    });
+  </script>
+</body>
+</html>

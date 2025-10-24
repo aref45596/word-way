@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - الدرس الخامس: كلمات جديدة</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{transition:0.3s;background:#fdf8f0;color:#222;}
+body.dark{background:#1c1c1c;color:#f5f5f5;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:#ff6f61;color:white;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+h1{font-size:1.8rem;}
+.theme-toggle{cursor:pointer;background:none;border:2px solid #fff;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#fff;transition:0.3s;}
+.theme-toggle:hover{background:#fff;color:#ff6f61;}
+main{padding:30px;max-width:900px;margin:auto;text-align:center;}
+.note{color:#d35400;font-size:1.1rem;margin-bottom:20px;}
+.word-list{display:flex;flex-wrap:wrap;justify-content:center;margin-top:20px;}
+.word-item{background:#fff2e6;color:#222;padding:10px 15px;border-radius:10px;margin:6px;display:flex;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+body.dark .word-item{background:#2b2b2b;color:#f5f5f5;}
+.word-item button{margin-left:8px;background:#ff6f61;color:white;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;transition:0.3s;}
+.word-item button:hover{background:#e85c4b;}
+.next-btn{background:#6c63ff;color:white;border:none;padding:12px 30px;border-radius:10px;font-size:1.1rem;cursor:pointer;margin-top:30px;}
+.next-btn:hover{background:#5848e0;transform:scale(1.05);}
+</style>
+</head>
+<body class="light">
+<header>
+<h1>Word Way - الدرس الخامس: كلمات جديدة</h1>
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+<p class="note">أنت الآن في آخر درس, بعد انتهائك من هذا الدرس يجب عليك التقدم لآخر امتحان في منصتنا وهو الإمتحان النهائي</p>
+
+<div class="word-list" id="wordList"></div>
+
+<button class="next-btn" onclick="goToFinalExam()">➡️ الانتقال إلى الإمتحان النهائي</button>
+  
+<script>
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){body.className=savedTheme;toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';}
+toggle.addEventListener('click',()=>{
+  if(body.classList.contains('light')){
+    body.classList.replace('light','dark');
+    toggle.textContent='☀️ الوضع الفاتح';
+    localStorage.setItem('theme','dark');
+  }else{
+    body.classList.replace('dark','light');
+    toggle.textContent='🌙 الوضع الغامق';
+    localStorage.setItem('theme','light');
+  }
+});
+
+// 20 كلمة جديدة مع ترجمتها
+const words=[
+  {en:'budget',ar:'ميزانية'},
+  {en:'expenses',ar:'مصروفات'},
+  {en:'income',ar:'دخل'},
+  {en:'savings',ar:'مدخرات'},
+  {en:'invest',ar:'استثمر'},
+  {en:'debt',ar:'دين'},
+  {en:'loan',ar:'قرض'},
+  {en:'interest',ar:'فائدة'},
+  {en:'profit',ar:'ربح'},
+  {en:'loss',ar:'خسارة'},
+  {en:'purchase',ar:'شراء'},
+  {en:'sale',ar:'بيع'},
+  {en:'price',ar:'سعر'},
+  {en:'value',ar:'قيمة'},
+  {en:'discount',ar:'خصم'},
+  {en:'transaction',ar:'معاملة'},
+  {en:'currency',ar:'عملة'},
+  {en:'economy',ar:'اقتصاد'},
+  {en:'finance',ar:'تمويل'},
+  {en:'bank',ar:'بنك'}
+];
+
+const container=document.getElementById('wordList');
+words.forEach(word=>{
+  const div=document.createElement('div');
+  div.className='word-item';
+  div.innerHTML=`${word.en} (${word.ar}) <button onclick="speakWord('${word.en}')">🔊</button>`;
+  container.appendChild(div);
+});
+
+function speakWord(word){
+  const utter=new SpeechSynthesisUtterance(word);
+  utter.lang='en-US';
+  speechSynthesis.speak(utter);
+}
+
+function goToFinalExam(){
+  window.location.href='finalExam.html';
+}
+</script>
+</body>
+</html>

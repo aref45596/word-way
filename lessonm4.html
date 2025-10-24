@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - الدرس الرابع: إدارة المال</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{transition:0.3s;background:#fff;color:#222;}
+body.dark{background:#121212;color:#f5f5f5;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:#ff7f50;color:white;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+h1{font-size:1.8rem;}
+.theme-toggle{cursor:pointer;background:none;border:2px solid #fff;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#fff;transition:0.3s;}
+.theme-toggle:hover{background:#fff;color:#ff7f50;}
+main{padding:30px;max-width:900px;margin:auto;}
+.paragraph-box{background:#ffe6d6;border-radius:15px;padding:20px;box-shadow:0 0 15px rgba(0,0,0,0.1);margin-bottom:20px;}
+.word-highlight{color:#ff4500;}
+.word-btn{background:#ff7f50;color:white;border:none;padding:6px 12px;border-radius:8px;margin:3px;cursor:pointer;transition:0.3s;}
+.word-btn:hover{background:#e0663f;transform:scale(1.05);}
+.next-btn{background:#6c63ff;color:white;border:none;padding:12px 30px;border-radius:10px;font-size:1.1rem;cursor:pointer;display:block;margin:20px auto;}
+.next-btn:hover{background:#5848e0;transform:scale(1.05);}
+.word-list{display:flex;flex-wrap:wrap;justify-content:center;margin-top:20px;}
+.word-item{background:#f0f0f0;color:#222;padding:8px 12px;border-radius:8px;margin:5px;display:flex;align-items:center;transition:0.3s;}
+body.dark .word-item{background:#222;color:#f5f5f5;}
+.word-item button{margin-left:8px;background:#6c63ff;color:white;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;}
+.word-item button:hover{background:#5848e0;}
+</style>
+</head>
+<body class="light">
+<header>
+<h1>Word Way - الدرس الرابع: إدارة المال</h1>
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+<div class="paragraph-box" id="paragraphBox">
+  <p id="paragraph">
+    Managing money is an important skill for daily life. (إدارة المال مهارة مهمة للحياة اليومية.)<br>
+    You should track your expenses every week. (يجب عليك تتبع مصروفاتك كل أسبوع.)<br>
+    Create a budget to know how much you can spend. (ضع ميزانية لتعرف كم يمكنك الإنفاق.)<br>
+    Save some money for emergencies and future needs. (ادخر بعض المال للطوارئ والاحتياجات المستقبلية.)<br>
+    Avoid unnecessary purchases to stay financially healthy. (تجنب المشتريات غير الضرورية لتظل مالياً بصحة جيدة.)<br>
+    Compare prices before buying important items. (قارن الأسعار قبل شراء الأشياء المهمة.)<br>
+    Invest wisely to grow your savings over time. (استثمر بحكمة لتنمية مدخراتك مع الوقت.)<br>
+    Teach your children good money habits. (علّم أطفالك عادات مالية جيدة.)<br>
+    Review your financial goals regularly and adjust. (راجع أهدافك المالية بانتظام وقم بالتعديل.)
+  </p>
+  <button class="word-btn" onclick="speakParagraph()">🔊 استمع للفقرة</button>
+</div>
+
+<h3>الكلمات المهمة:</h3>
+<div class="word-list">
+  <div class="word-item">money (مال) <button onclick="speakWord('money')">🔊</button></div>
+  <div class="word-item">expenses (مصروفات) <button onclick="speakWord('expenses')">🔊</button></div>
+  <div class="word-item">budget (ميزانية) <button onclick="speakWord('budget')">🔊</button></div>
+  <div class="word-item">save (ادخر) <button onclick="speakWord('save')">🔊</button></div>
+  <div class="word-item">emergencies (طوارئ) <button onclick="speakWord('emergencies')">🔊</button></div>
+  <div class="word-item">invest (استثمر) <button onclick="speakWord('invest')">🔊</button></div>
+  <div class="word-item">compare (قارن) <button onclick="speakWord('compare')">🔊</button></div>
+  <div class="word-item">goals (أهداف) <button onclick="speakWord('goals')">🔊</button></div>
+</div>
+
+<button class="next-btn" onclick="goNextLesson()">➡️ الدرس الخامس</button>
+
+<script>
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){body.className=savedTheme;toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';}
+toggle.addEventListener('click',()=>{
+  if(body.classList.contains('light')){
+    body.classList.replace('light','dark');
+    toggle.textContent='☀️ الوضع الفاتح';
+    localStorage.setItem('theme','dark');
+  }else{
+    body.classList.replace('dark','light');
+    toggle.textContent='🌙 الوضع الغامق';
+    localStorage.setItem('theme','light');
+  }
+});
+
+function speakParagraph(){
+  const para=document.getElementById('paragraph').innerText;
+  const words=para.split(' ');
+  let i=0;
+  function speakWordByWord(){
+    if(i>=words.length) return;
+    const utter=new SpeechSynthesisUtterance(words[i]);
+    utter.lang='en-US';
+    utter.onend=function(){i++; speakWordByWord();}
+    speechSynthesis.speak(utter);
+    highlightWord(i-1);
+  }
+  speakWordByWord();
+}
+
+function highlightWord(index){
+  const para=document.getElementById('paragraph');
+  const words=para.innerText.split(' ');
+  para.innerHTML='';
+  words.forEach((w,i)=>{
+    const span=document.createElement('span');
+    span.textContent=w+' ';
+    if(i===index) span.className='word-highlight';
+    para.appendChild(span);
+  });
+}
+
+function speakWord(word){
+  const utter=new SpeechSynthesisUtterance(word);
+  utter.lang='en-US';
+  speechSynthesis.speak(utter);
+}
+
+function goNextLesson(){window.location.href='lessonm5.html';}
+</script>
+</body>
+</html>

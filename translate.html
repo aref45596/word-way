@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Way - ترجمة كلمات</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo', sans-serif; }
+
+    body { 
+      background: radial-gradient(circle at top,#101020,#000); 
+      color:#fff; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:30px; 
+    }
+
+    header { text-align:center; margin-bottom:40px; }
+    header h1 { font-size:2rem; color:#0ff; text-shadow:0 0 10px #0ff,0 0 20px #0ff; }
+
+    .translator { display:flex; flex-direction:column; gap:20px; width:90%; max-width:400px; text-align:center; }
+    input { padding:12px 15px; border-radius:10px; border:none; font-size:1.1rem; outline:none; text-align:center; width:100%; }
+    button { padding:12px 20px; border:none; border-radius:10px; background:#6c63ff; color:#fff; font-size:1.1rem; cursor:pointer; transition:0.3s; }
+    button:hover { background:#5848e0; transform:scale(1.05); }
+    .result { margin-top:20px; font-size:1.5rem; color:#0ff; min-height:40px; text-shadow:0 0 5px #0ff; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Word Way - ترجمة كلمات</h1>
+  </header>
+
+  <main class="translator">
+    <input type="text" id="wordInput" placeholder="اكتب كلمة بالعربي">
+    <button onclick="translateWord()">ترجم الآن</button>
+    <div class="result" id="result"></div>
+  </main>
+
+  <!-- إضافة مكتبة jQuery صغيرة للتسهيل -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <!-- مكتبة ترجمة جاهزة بدون API رسمي -->
+  <script src="https://unpkg.com/@vitalets/google-translate-api-browser/dist/translate.min.js"></script>
+
+  <script>
+    async function translateWord() {
+      const word = document.getElementById('wordInput').value.trim();
+      const resultDiv = document.getElementById('result');
+      if(!word){ resultDiv.textContent="يرجى كتابة كلمة"; return; }
+
+      try {
+        // استخدام مكتبة غير رسمية لترجمة الكلمة
+        const res = await googleTranslate(word, {from: 'ar', to: 'en'});
+        resultDiv.textContent = res.text;
+      } catch(err) {
+        resultDiv.textContent = "حدث خطأ في الترجمة";
+        console.error(err);
+      }
+    }
+
+    // مثال للاستخدام: googleTranslate("سلام",{from:"ar",to:"en"}).then(r=>console.log(r.text));
+  </script>
+</body>
+</html>

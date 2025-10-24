@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Way - الصفحة الرئيسية</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo', sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top, #101020, #000);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      animation: fadeIn 1.2s ease-in;
+      position: relative;
+    }
+
+    @keyframes fadeIn {
+      from { opacity:0; transform: translateY(20px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+
+    header {
+      text-align: right;
+      padding: 30px 50px;
+    }
+
+    header h1 {
+      font-size: 2.8em;
+      color: #0ff;
+      text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+      animation: neonPulse 2s infinite alternate;
+    }
+
+    @keyframes neonPulse {
+      from { text-shadow: 0 0 10px #0ff,0 0 20px #0ff; }
+      to { text-shadow: 0 0 20px #0ff,0 0 40px #0ff; }
+    }
+
+    .welcome {
+      text-align:center;
+      font-size:5.8em;
+      color:rgb(179, 255, 0);
+      margin-top:20px;
+      text-shadow: 0 0 5px rgb(255, 255, 255);
+    }
+
+    .menu {
+      width: 80%;
+      margin: 50px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .menu-item {
+      background: rgba(255,255,255,0.1);
+      padding: 15px 20px;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1.4em;
+      position: relative;
+    }
+
+    .menu-item:hover {
+      background: rgba(0,255,255,0.2);
+      transform: translateY(-5px);
+    }
+
+    .submenu {
+      display: none;
+      flex-direction: column;
+      background: rgba(255,255,255,0.05);
+      border-radius: 10px;
+      margin-top: 10px;
+      overflow: hidden;
+      animation: slideDown 0.5s ease;
+    }
+
+    @keyframes slideDown {
+      from { opacity:0; transform: translateY(-10px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+
+    .submenu a {
+      color:#fff;
+      text-decoration:none;
+      padding:10px 20px;
+      display:block;
+      transition:0.3s;
+    }
+
+    .submenu a:hover { background: rgba(0,255,255,0.2); }
+
+    .arrow {
+      position:absolute;
+      left:20px;
+      transition:0.3s;
+    }
+
+    .rotate { transform:rotate(90deg); }
+
+    .theme-toggle {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0ff;
+      color: #000;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      z-index: 1000;
+      box-shadow: 0 0 10px #0ff;
+    }
+
+    .light-mode {
+      background: radial-gradient(circle at top, #f0f0f0, #ccc);
+      color: #000;
+    }
+
+    .light-mode .menu-item {
+      background: rgba(0,0,0,0.05);
+    }
+
+    .light-mode .submenu {
+      background: rgba(0,0,0,0.03);
+    }
+
+    .light-mode .submenu a {
+      color: #000;
+    }
+
+    .light-mode header h1 {
+      color: #00a;
+      text-shadow: 0 0 5px #00a, 0 0 10px #00a;
+    }
+
+    .light-mode .welcome {
+      color: #00a;
+      text-shadow: 0 0 3px #00a;
+    }
+
+    .circle-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(0,255,255,0.2);
+      animation: float 10s infinite linear;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(-100vh) rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="circle-bg">
+    <div class="circle" style="width:80px;height:80px;top:80%;left:10%;"></div>
+    <div class="circle" style="width:60px;height:60px;top:90%;left:40%;"></div>
+    <div class="circle" style="width:100px;height:100px;top:85%;left:70%;"></div>
+    <div class="circle" style="width:50px;height:50px;top:95%;left:80%;"></div>
+  </div>
+
+  <header>
+    <h1>Word Way - الصفحة الرئيسية</h1>
+  </header>
+
+  <div class="welcome">WORD WAY</div>
+  
+
+  <main class="menu">
+    <div class="menu-item" onclick="toggleSubmenu('learn')">
+       إبدأ تعلم الأنجليزية مع Word Way
+      <span class="arrow">▶</span>
+      <div class="submenu" id="learn">
+        <a href="level_zero.html">تعلم من الصفر</a>
+        <a href="level_weak.html">مستوى جيد لكن ضعيف</a>
+        <a href="level_medium.html">مستوى متوسط</a>
+      </div>
+    </div>
+
+    <div class="menu-item" onclick="goTo('letters.html')">الأحرف الإنجليزية</div>
+    <div class="menu-item" onclick="window.open('https://www.google.com/search?q=%D8%AA%D8%B1%D8%AC%D9%85%D8%A9+%D8%AC%D9%88%D8%AC%D9%84','_blank')">ترجمة كلمات</div>
+    <div class="menu-item" onclick="goTo('numbers.html')">الأرقام بالإنجليزية</div>
+    <div class="menu-item" onclick="goTo('contact.html')">تابعنا وتواصل معنا</div>
+  </main>
+
+  <button class="theme-toggle" onclick="toggleTheme()">تغيير المظهر</button>
+
+  <script>
+    function toggleSubmenu(id){
+      const submenu=document.getElementById(id);
+      const arrow=submenu.parentElement.querySelector('.arrow');
+      if(submenu.style.display==="flex"){
+        submenu.style.display="none"; arrow.classList.remove("rotate");
+      }else{
+        submenu.style.display="flex"; arrow.classList.add("rotate");
+      }
+    }
+
+    function goTo(url){ window.location.href=url; }
+
+    function toggleTheme(){
+      document.body.classList.toggle("light-mode");
+    }
+  </script>
+</body>
+</html>

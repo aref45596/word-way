@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - الدرس الثالث: امتحان صغير</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{transition:0.3s;background:#fffbe6;color:#222;}
+body.dark{background:#121212;color:#f5f5f5;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+h1{font-size:1.8rem;color:#ff8c42;}
+.theme-toggle{cursor:pointer;background:none;border:2px solid #ff8c42;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#ff8c42;transition:0.3s;}
+.theme-toggle:hover{background:#ff8c42;color:#fff;}
+main{padding:30px;max-width:900px;margin:auto;}
+.question-box{background:#fff4e6;border-radius:15px;padding:15px;margin:15px 0;box-shadow:0 0 15px rgba(0,0,0,0.1);}
+body.dark .question-box{background:#2c2c2c;}
+.q-text{font-size:1.2rem;margin-bottom:10px;}
+.option-btn{background:#ff8c42;color:white;border:none;padding:8px 15px;border-radius:8px;cursor:pointer;transition:0.3s;margin:5px;}
+.option-btn:hover{background:#e67330;transform:scale(1.05);}
+.selected{background:#444;color:white;}
+.next-btn{background:#6c63ff;color:white;border:none;padding:12px 30px;border-radius:10px;font-size:1.1rem;cursor:pointer;transition:0.3s;display:block;margin:30px auto;}
+.next-btn:hover{background:#5848e0;}
+.score-box{font-size:1.3rem;margin-top:20px;text-align:center;}
+</style>
+</head>
+<body class="light">
+
+<header>
+<h1>Word Way - الدرس الثالث: امتحان صغير</h1>
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+<p id="welcomeMsg" style="font-size:1.2rem;margin-bottom:20px;">مرحباً <span id="userName"></span>! اختبر نفسك بالكلمات السابقة.</p>
+
+<div id="quizContainer"></div>
+
+<button id="checkScoreBtn" class="next-btn">حساب النتيجة</button>
+<div id="scoreBox" class="score-box"></div>
+
+<button id="nextLessonBtn" class="next-btn">➡️ الدرس الرابع</button>
+</main>
+
+<script>
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){body.className=savedTheme;toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';}
+toggle.addEventListener('click',()=>{
+    if(body.classList.contains('light')){
+        body.classList.replace('light','dark');
+        toggle.textContent='☀️ الوضع الفاتح';
+        localStorage.setItem('theme','dark');
+    }else{
+        body.classList.replace('dark','light');
+        toggle.textContent='🌙 الوضع الغامق';
+        localStorage.setItem('theme','light');
+    }
+});
+
+document.getElementById('userName').textContent=localStorage.getItem('userName')||'صديقي';
+
+// أسئلة الامتحان الصغير
+const quizData=[
+  {q:'معنى كلمة "computer"?',options:['حاسوب','كتاب','شمس','زهرة'],answer:'حاسوب'},
+  {q:'معنى كلمة "apple"?',options:['تفاحة','قلم','نافذة','مدرسة'],answer:'تفاحة'},
+  {q:'معنى كلمة "school"?',options:['مدرسة','نهر','صديق','جبل'],answer:'مدرسة'},
+  {q:'معنى كلمة "river"?',options:['نهر','شمس','زهرة','كتاب'],answer:'نهر'},
+  {q:'معنى كلمة "teacher"?',options:['معلم','طالب','صديق','نافذة'],answer:'معلم'},
+  {q:'معنى كلمة "friend"?',options:['صديق','شمس','دراجة هوائية','موسيقى'],answer:'صديق'},
+  {q:'معنى كلمة "mountain"?',options:['جبل','زهرة','مدرسة','كتاب'],answer:'جبل'}
+];
+
+const container=document.getElementById('quizContainer');
+
+quizData.forEach((item,index)=>{
+  const div=document.createElement('div');
+  div.className='question-box';
+  div.innerHTML=`<div class="q-text">${index+1}. ${item.q}</div>`;
+  item.options.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.textContent=opt;
+    btn.addEventListener('click',()=>{btn.classList.toggle('selected');});
+    div.appendChild(btn);
+  });
+  container.appendChild(div);
+});
+
+document.getElementById('checkScoreBtn').addEventListener('click',()=>{
+    let score=0;
+    const questionBoxes=document.querySelectorAll('.question-box');
+    questionBoxes.forEach((box,i)=>{
+        const selected=box.querySelector('.selected');
+        if(selected && selected.textContent===quizData[i].answer) score+=1;
+    });
+    document.getElementById('scoreBox').textContent=`النتيجة: ${score} / 7`;
+});
+
+document.getElementById('nextLessonBtn').addEventListener('click',()=>{
+    window.location.href='lessonm4.html'; // ضع اسم صفحة الدرس الرابع
+});
+</script>
+</body>
+</html>

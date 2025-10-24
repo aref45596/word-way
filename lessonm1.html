@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - مستوى متوسط: الدرس الأول</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{transition:0.3s;background:#fdfdfd;color:#222;}
+body.dark{background:#121212;color:#f5f5f5;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+h1{font-size:1.8rem;color:#ff6f61;}
+.theme-toggle{cursor:pointer;background:none;border:2px solid #ff6f61;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#ff6f61;transition:0.3s;}
+.theme-toggle:hover{background:#ff6f61;color:#fff;}
+main{padding:30px;max-width:900px;margin:auto;}
+.sentence-box{background:#fff0f0;border-radius:15px;padding:20px;margin:20px 0;box-shadow:0 0 15px rgba(0,0,0,0.1);transition:0.3s;}
+body.dark .sentence-box{background:#2a1a1a;}
+.sentence-text{font-size:1.2rem;margin-bottom:10px;}
+.translation{font-size:1rem;color:#555;margin-bottom:10px;}
+body.dark .translation{color:#ccc;}
+input.copy-box{display:block;width:100%;padding:10px;border-radius:8px;border:1px solid #ff6f61;margin-bottom:10px;font-size:1rem;}
+input.copy-box:focus{outline:none;box-shadow:0 0 10px #ff6f61;}
+.correct{color:green;font-weight:bold;}
+.wrong{color:red;font-weight:bold;}
+.speech-btn{background:#ff6f61;color:white;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;margin-bottom:10px;transition:0.3s;}
+.speech-btn:hover{background:#e05a4f;}
+.next-btn{background:#6c63ff;color:white;border:none;padding:12px 30px;border-radius:10px;font-size:1.1rem;cursor:pointer;transition:0.3s;display:block;margin:30px auto;}
+.next-btn:hover{background:#5848e0;}
+</style>
+</head>
+<body class="light">
+
+<header>
+<h1>Word Way - الدرس الأول (مستوى متوسط)</h1>
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+<div id="sentencesContainer"></div>
+
+<button id="nextLessonBtn" class="next-btn">➡️ الدرس الثاني</button>
+</main>
+
+<script>
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){body.className=savedTheme;toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';}
+toggle.addEventListener('click',()=>{
+    if(body.classList.contains('light')){
+        body.classList.replace('light','dark');
+        toggle.textContent='☀️ الوضع الفاتح';
+        localStorage.setItem('theme','dark');
+    }else{
+        body.classList.replace('dark','light');
+        toggle.textContent='🌙 الوضع الغامق';
+        localStorage.setItem('theme','light');
+    }
+});
+
+const sentences=[
+    {text:"I drink coffee every morning at home.",translation:"أنا أشرب القهوة كل صباح في المنزل."},
+    {text:"She reads a book in the library every day.",translation:"هي تقرأ كتابًا في المكتبة كل يوم."},
+    {text:"They play football in the park after school.",translation:"هم يلعبون كرة القدم في الحديقة بعد المدرسة."},
+    {text:"My brother likes to watch movies on weekends.",translation:"أخي يحب مشاهدة الأفلام في عطلة نهاية الأسبوع."},
+    {text:"We eat dinner together at seven o'clock.",translation:"نحن نتناول العشاء معًا في الساعة السابعة."}
+];
+
+const container=document.getElementById('sentencesContainer');
+
+sentences.forEach((s,i)=>{
+    const div=document.createElement('div');
+    div.className='sentence-box';
+    div.innerHTML=`
+        <div class="sentence-text" id="sentenceText${i}"></div>
+        <button class="speech-btn" onclick="speakWord('${i}')">🔊 نطق كلمة</button>
+        <input type="text" class="copy-box" placeholder="اكتب الجملة هنا" id="input${i}">
+        <div class="translation">(${s.translation})</div>
+        <div id="result${i}"></div>
+    `;
+    container.appendChild(div);
+
+    const textDiv=document.getElementById(`sentenceText${i}`);
+    s.text.split(' ').forEach(word=>{
+        const span=document.createElement('span');
+        span.textContent=word+' ';
+        span.style.cursor='pointer';
+        span.addEventListener('click',()=>speakSingleWord(word));
+        textDiv.appendChild(span);
+    });
+
+    const input=document.getElementById(`input${i}`);
+    input.addEventListener('input',()=>checkSentence(i));
+});
+
+function speakWord(index){
+    const words=sentences[index].text.split(' ');
+    words.forEach((word,i)=>{
+        setTimeout(()=>speakSingleWord(word),i*600);
+    });
+}
+
+function speakSingleWord(word){
+    const utter=new SpeechSynthesisUtterance(word);
+    utter.lang='en-US';
+    utter.rate=1;
+    speechSynthesis.speak(utter);
+}
+
+function checkSentence(index){
+    const input=document.getElementById(`input${index}`);
+    const resultDiv=document.getElementById(`result${index}`);
+    const original=sentences[index].text.split(' ');
+    const userWords=input.value.trim().split(' ');
+    let newText='';
+    let allCorrect=true;
+    original.forEach((w,i)=>{
+        if(userWords[i]===w){
+            newText+=w+' ';
+        }else{
+            allCorrect=false;
+            newText+=`%c${userWords[i]||''} `;
+        }
+    });
+    // تمييز الكلمة الغلط باللون الأحمر
+    let displayHTML='';
+    original.forEach((w,i)=>{
+        if(userWords[i]===w){
+            displayHTML+=w+' ';
+        }else{
+            displayHTML+=`<span style="color:red;font-weight:bold">${userWords[i]||''}</span> `;
+        }
+    });
+    resultDiv.innerHTML=allCorrect?'<span class="correct">✔️ صحيحة</span>':displayHTML;
+}
+
+// زر الانتقال للدرس الثاني
+document.getElementById('nextLessonBtn').addEventListener('click',()=>{
+    window.location.href='lessonm2.html'; // ضع اسم ملف الدرس الثاني الصحيح هنا
+});
+</script>
+</body>
+</html>

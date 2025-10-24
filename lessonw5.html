@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - الدرس الخامس: كلمات سهلة</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{
+  transition:0.4s;
+  background:linear-gradient(135deg,#a8ff78,#78ffd6);
+  color:#222;
+  min-height:100vh;
+}
+body.dark{
+  background:linear-gradient(135deg,#232526,#414345);
+  color:#f5f5f5;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 30px;
+  background:linear-gradient(135deg,#6c63ff,#32cd32);
+  color:white;
+  box-shadow:0 2px 10px rgba(0,0,0,0.2);
+}
+h1{font-size:1.8rem;}
+.theme-toggle{
+  cursor:pointer;
+  background:none;
+  border:2px solid #fff;
+  border-radius:25px;
+  padding:6px 14px;
+  font-size:0.9rem;
+  color:#fff;
+  transition:0.3s;
+}
+.theme-toggle:hover{background:#fff;color:#32cd32;}
+main{
+  padding:30px;
+  max-width:900px;
+  margin:auto;
+  animation:fadeIn 0.8s ease;
+}
+.note{
+  color:#ff4d4d;
+  font-size:1.1rem;
+  text-align:center;
+  margin-bottom:25px;
+  background:#fff5f5;
+  border-radius:10px;
+  padding:10px;
+  box-shadow:0 0 10px rgba(0,0,0,0.05);
+}
+body.dark .note{background:#2b2b2b;color:#ff9999;}
+.word-box{
+  background:#ffffffb8;
+  border-radius:15px;
+  padding:15px;
+  margin:10px 0;
+  box-shadow:0 4px 15px rgba(0,0,0,0.1);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  transition:0.3s;
+}
+body.dark .word-box{background:#2f2f2fb0;}
+.word-box:hover{transform:scale(1.03);}
+.word-text{font-size:1.2rem;font-weight:600;}
+.word-btn{
+  background:#6c63ff;
+  color:white;
+  border:none;
+  padding:8px 15px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:0.3s;
+}
+.word-btn:hover{background:#5848e0;transform:scale(1.05);}
+.next-btn{
+  background:linear-gradient(135deg,#32cd32,#6c63ff);
+  color:white;
+  border:none;
+  padding:12px 30px;
+  border-radius:10px;
+  font-size:1.1rem;
+  cursor:pointer;
+  transition:0.3s;
+  display:block;
+  margin:40px auto 0;
+  box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+.next-btn:hover{transform:scale(1.08);}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body class="light">
+<header>
+<h1>Word Way - الدرس الخامس: كلمات سهلة</h1>
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+<p class="note">لأجلك يا <span id="userName"></span>، اكتب على دفتر معين كل شيء تتعلمه، هذا يسهل عليك التعلم ❤️</p>
+
+<div id="wordsContainer"></div>
+
+<button class="next-btn" onclick="goNextLesson()">➡️ الدرس السادس</button>
+</main>
+
+<script>
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){
+  body.className=savedTheme;
+  toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';
+}
+toggle.addEventListener('click',()=>{
+  if(body.classList.contains('light')){
+    body.classList.replace('light','dark');
+    toggle.textContent='☀️ الوضع الفاتح';
+    localStorage.setItem('theme','dark');
+  }else{
+    body.classList.replace('dark','light');
+    toggle.textContent='🌙 الوضع الغامق';
+    localStorage.setItem('theme','light');
+  }
+});
+
+document.getElementById('userName').textContent=localStorage.getItem('userName')||'صديقي';
+
+const words=[
+  'car - سيارة','cat - قطة','sky - سماء','game - لعبة','book - كتاب',
+  'tree - شجرة','dog - كلب','sun - شمس','moon - قمر','house - منزل',
+  'water - ماء','phone - هاتف','apple - تفاحة','ball - كرة','chair - كرسي',
+  'flower - وردة','table - طاولة','bird - طائر','star - نجمة','key - مفتاح'
+];
+
+const container=document.getElementById('wordsContainer');
+words.forEach(word=>{
+  const div=document.createElement('div');
+  div.className='word-box';
+  const en=word.split('-')[0].trim();
+  div.innerHTML=`
+    <div class="word-text">${word}</div>
+    <button class="word-btn" onclick="speakWord('${en}')">🔊 نطق</button>`;
+  container.appendChild(div);
+});
+
+function speakWord(word){
+  const utter=new SpeechSynthesisUtterance(word);
+  utter.lang='en-US';
+  utter.rate=1;
+  speechSynthesis.speak(utter);
+}
+
+function goNextLesson(){window.location.href='lessonw6.html';}
+</script>
+</body>
+</html>

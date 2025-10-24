@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - الدرس السابع: فقرة طويلة</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{transition:0.3s;background:#fff8dc;color:#222;}
+body.dark{background:#121212;color:#f5f5f5;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:#ff8c00;color:white;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+body.dark header{background:#b35900;}
+h1{font-size:1.8rem;}
+.theme-toggle{cursor:pointer;background:none;border:2px solid #fff;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#fff;transition:0.3s;}
+.theme-toggle:hover{background:#fff;color:#ff8c00;}
+body.dark .theme-toggle:hover{color:#b35900;}
+main{padding:30px;max-width:900px;margin:auto;text-align:center;}
+.note{color:#ff4444;font-size:1.1rem;text-align:center;margin-bottom:20px;}
+body.dark .note{color:#ff8888;}
+.paragraph-box{background:#fff5e1;border-radius:15px;padding:20px;box-shadow:0 0 15px rgba(0,0,0,0.1);margin-bottom:20px;text-align:right;}
+body.dark .paragraph-box{background:#2a1f0d;}
+.paragraph-box span{transition:0.2s;}
+textarea{width:100%;height:150px;border-radius:10px;border:2px solid #ff8c00;padding:15px;font-size:1rem;resize:none;outline:none;transition:0.3s;color:#222;background:#fffaf0;}
+body.dark textarea{border-color:#b35900;color:#f5f5f5;background:#1f160a;}
+textarea:focus{box-shadow:0 0 8px rgba(255,140,0,0.4);}
+.btn{background:#ff8c00;color:white;border:none;padding:10px 25px;border-radius:10px;cursor:pointer;transition:0.3s;margin:10px;}
+.btn:hover{background:#e67600;transform:scale(1.05);}
+body.dark .btn{background:#b35900;}
+body.dark .btn:hover{background:#933f00;}
+.words-box{margin-top:20px;text-align:center;}
+.word{display:inline-block;background:#ffe5b4;padding:10px 15px;border-radius:12px;margin:8px;box-shadow:0 0 8px rgba(0,0,0,0.1);}
+body.dark .word{background:#4d2b00;}
+.next-btn{background:#6c63ff;color:white;border:none;padding:12px 30px;border-radius:10px;font-size:1.1rem;cursor:pointer;transition:0.3s;display:block;margin:30px auto;}
+.next-btn:hover{background:#5848e0;transform:scale(1.05);}
+.highlight{color:#ff4500;font-weight:bold;}
+</style>
+</head>
+<body class="light">
+<header>
+<h1>Word Way - الدرس السابع: فقرة طويلة</h1>
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+<p class="note">مرحباً <span id="userName"></span>! اقرأ الفقرة واستمع لها بعناية، وتعلم كل كلمة جديدة 🔊</p>
+
+<div class="paragraph-box" id="paragraphBox">
+<p id="paragraphText"></p>
+<button class="btn" id="startSpeech">▶️ نطق الفقرة</button>
+<button class="btn" id="stopSpeech">⏹️ إيقاف النطق</button>
+</div>
+
+<div class="words-box">
+<h3>الكلمات المهمة:</h3>
+<div class="word">opportunity - فرصة <button class="btn" onclick="speakWord('opportunity')">🔊</button></div>
+<div class="word">knowledge - معرفة <button class="btn" onclick="speakWord('knowledge')">🔊</button></div>
+<div class="word">practice - ممارسة <button class="btn" onclick="speakWord('practice')">🔊</button></div>
+<div class="word">success - نجاح <button class="btn" onclick="speakWord('success')">🔊</button></div>
+<div class="word">improve - تحسين <button class="btn" onclick="speakWord('improve')">🔊</button></div>
+</div>
+
+<button class="next-btn" onclick="goNextLesson()">➡️ الدرس الثامن</button>
+</main>
+
+<script>
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){body.className=savedTheme;toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';}
+toggle.addEventListener('click',()=>{
+  if(body.classList.contains('light')){
+    body.classList.replace('light','dark');
+    toggle.textContent='☀️ الوضع الفاتح';
+    localStorage.setItem('theme','dark');
+  }else{
+    body.classList.replace('dark','light');
+    toggle.textContent='🌙 الوضع الغامق';
+    localStorage.setItem('theme','light');
+  }
+});
+
+document.getElementById('userName').textContent = localStorage.getItem('userName')||'صديقي';
+
+const paragraph = `Today is a bright day full of opportunities.  
+Learning new words helps us grow smarter every day.  
+Practice regularly to improve your knowledge and skills.  
+Success comes to those who never give up.  
+Always seize every chance to learn something new.  
+Consistency is the key to mastering any skill.  
+Do not fear mistakes; they teach valuable lessons.  
+Sharing knowledge with others increases understanding.  
+Stay motivated and challenge yourself daily.  
+Believe in your abilities and keep progressing!`;
+
+const paragraphText=document.getElementById('paragraphText');
+paragraphText.innerHTML=paragraph.split(' ').map(w=>`<span>${w}</span>`).join(' ');
+
+let synth=null;
+let wordIndex=0;
+let wordsArray=[];
+let isSpeaking=false;
+
+function startParagraphSpeech(){
+  if(synth){synth.cancel();}
+  synth = window.speechSynthesis;
+  wordsArray = paragraphText.querySelectorAll('span');
+  wordIndex=0;
+  isSpeaking=true;
+  speakNextWord();
+}
+
+function speakNextWord(){
+  if(wordIndex>=wordsArray.length || !isSpeaking){return;}
+  const wordSpan = wordsArray[wordIndex];
+  wordSpan.classList.add('highlight');
+  const utter=new SpeechSynthesisUtterance(wordSpan.textContent);
+  utter.lang='en-US';
+  utter.rate=1;
+  utter.onend=()=>{
+    wordSpan.classList.remove('highlight');
+    wordIndex++;
+    speakNextWord();
+  }
+  synth.speak(utter);
+}
+
+function stopParagraphSpeech(){
+  if(synth){synth.cancel();}
+  isSpeaking=false;
+  wordsArray.forEach(w=>w.classList.remove('highlight'));
+}
+
+function speakWord(word){
+  const utter=new SpeechSynthesisUtterance(word);
+  utter.lang='en-US';
+  synth = window.speechSynthesis;
+  synth.speak(utter);
+}
+
+document.getElementById('startSpeech').addEventListener('click',startParagraphSpeech);
+document.getElementById('stopSpeech').addEventListener('click',stopParagraphSpeech);
+
+function goNextLesson(){window.location.href='lessonw8.html';}
+</script>
+</body>
+</html>

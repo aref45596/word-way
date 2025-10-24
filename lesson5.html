@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - المستوى الصفر: الدرس الأخير</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{transition:0.3s;background:#fef7e0;color:#222;}
+body.dark{background:#0d1f2b;color:#f5f5f5;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:#ff7f50;color:white;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+h1{font-size:1.8rem;}
+.theme-toggle{cursor:pointer;background:none;border:2px solid #fff;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#fff;transition:0.3s;}
+.theme-toggle:hover{background:#fff;color:#ff7f50;}
+main{padding:30px;text-align:center;}
+.word-box{background:#fff3e0;border-radius:15px;box-shadow:0 2px 15px rgba(0,0,0,0.1);padding:20px;margin:15px auto;max-width:400px;transition:0.3s;}
+body.dark .word-box{background:rgba(255,127,80,0.15);}
+button{background:#ff7f50;color:white;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-size:1rem;margin-top:10px;transition:0.3s;}
+button:hover{background:#e0663c;transform:scale(1.05);}
+.next-btn{margin-top:30px;background:#6c63ff;}
+.next-btn:hover{background:#5848e0;}
+.answer-feedback{margin-top:8px;font-weight:bold;}
+.final-msg{color:green;font-weight:bold;margin-top:20px;font-size:1.2rem;}
+</style>
+</head>
+<body class="light">
+<header>
+<h1>Word Way - المستوى الصفر: الدرس الأخير</h1>
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+<h2 id="greeting">👋 أهلاً بك!</h2>
+
+<div id="wordsContainer"></div>
+
+<p class="final-msg">إلى هنا وقد انتهيت من دروس للمستوى الصفر , الآن انتقل للمستوى التالي 😌</p>
+<button class="next-btn" onclick="goNextLevel()">➡️ المستوى التالي</button>
+</main>
+
+<script>
+// الترحيب بالمستخدم
+const name = localStorage.getItem('userName')||'صديقي';
+document.getElementById('greeting').textContent=`👋 أهلاً بك ${name}! لنكمل رحلتك النهائية بالمستوى الصفر.`;
+
+// تغيير الثيم
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){body.className=savedTheme;toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';}
+toggle.addEventListener('click',()=>{
+if(body.classList.contains('light')){body.classList.replace('light','dark');toggle.textContent='☀️ الوضع الفاتح';localStorage.setItem('theme','dark');}
+else{body.classList.replace('dark','light');toggle.textContent='🌙 الوضع الغامق';localStorage.setItem('theme','light');}});
+
+// 30 كلمة وجملة متنوعة
+const lessons=[
+  {word:"Apple",translation:"تفاحة",sentence:"I eat an apple every morning."},
+  {word:"Book",translation:"كتاب",sentence:"This is my favorite book."},
+  {word:"Car",translation:"سيارة",sentence:"The car is red."},
+  {word:"School",translation:"مدرسة",sentence:"She goes to school daily."},
+  {word:"Water",translation:"ماء",sentence:"I drink water every day."},
+  {word:"Friend",translation:"صديق",sentence:"My friend helps me."},
+  {word:"House",translation:"منزل",sentence:"Our house is big and beautiful."},
+  {word:"Computer",translation:"حاسوب",sentence:"I use my computer for learning."},
+  {word:"Sun",translation:"شمس",sentence:"The sun rises in the morning."},
+  {word:"Moon",translation:"قمر",sentence:"The moon is bright tonight."},
+  {word:"Dog",translation:"كلب",sentence:"My dog likes to play."},
+  {word:"Cat",translation:"قطة",sentence:"The cat is sleeping."},
+  {word:"Pen",translation:"قلم",sentence:"I write with a pen."},
+  {word:"Chair",translation:"كرسي",sentence:"Please sit on the chair."},
+  {word:"Table",translation:"طاولة",sentence:"We eat at the table."},
+  {word:"Phone",translation:"هاتف",sentence:"Call me on the phone."},
+  {word:"Window",translation:"نافذة",sentence:"Open the window."},
+  {word:"Door",translation:"باب",sentence:"Close the door."},
+  {word:"Bag",translation:"حقيبة",sentence:"I carry my bag."},
+  {word:"Shoes",translation:"حذاء",sentence:"My shoes are new."},
+  {word:"Hat",translation:"قبعة",sentence:"He wears a hat."},
+  {word:"Clock",translation:"ساعة",sentence:"The clock shows 3 PM."},
+  {word:"Food",translation:"طعام",sentence:"I love Italian food."},
+  {word:"Milk",translation:"حليب",sentence:"I drink milk daily."},
+  {word:"Bread",translation:"خبز",sentence:"I eat bread every morning."},
+  {word:"Music",translation:"موسيقى",sentence:"I listen to music."},
+  {word:"Movie",translation:"فيلم",sentence:"We watched a movie."},
+  {word:"Game",translation:"لعبة",sentence:"I play a game with friends."},
+  {word:"Chair",translation:"كرسي",sentence:"Please sit on the chair."}
+];
+
+const container=document.getElementById('wordsContainer');
+lessons.forEach((item,index)=>{
+  const div=document.createElement('div');
+  div.className='word-box';
+  div.innerHTML=`
+    <p>الكلمة: <strong>${item.word}</strong></p>
+    <p>المعنى: ${item.translation}</p>
+    <button onclick="speak('${item.word}')">🔊 نطق الكلمة</button>
+    <p>جملة: ${item.sentence}</p>
+    <button onclick="speak('${item.sentence}')">🔊 نطق الجملة</button>
+    <hr>
+    <p>اختر الترجمة الصحيحة لكلمة "${item.translation}":</p>
+    <button onclick="checkAnswer(this,'${item.word}')">${item.word}</button>
+    <button onclick="checkAnswer(this,'${item.word}')">${item.word==='Apple'?'Book':'Apple'}</button>
+    <button onclick="checkAnswer(this,'${item.word}')">${item.word==='Car'?'House':'Car'}</button>
+    <p class="answer-feedback" id="feedback${index}"></p>
+  `;
+  container.appendChild(div);
+});
+
+// النطق
+function speak(text){
+  const utter=new SpeechSynthesisUtterance(text);
+  utter.lang='en-US';
+  utter.rate=0.6;
+  speechSynthesis.speak(utter);
+}
+
+// التحقق من الإجابة
+function checkAnswer(btn,correct){
+  const feedback=btn.parentElement.querySelector('.answer-feedback');
+  if(btn.textContent===correct){feedback.textContent='✅ إجابة صحيحة!';feedback.style.color='green';}
+  else{feedback.textContent='❌ إجابة خاطئة';feedback.style.color='red';}
+}
+
+// الانتقال للمستوى التالي
+function goNextLevel(){window.location.href='level_weak.html';}
+</script>
+</body>
+</html>

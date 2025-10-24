@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - الدرس الحادي عشر: تركيب الجمل</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{transition:0.4s;background:#fff5e6;color:#222;}
+body.dark{background:#1a1a1a;color:#f5f5f5;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:#ff8c00;color:white;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+h1{font-size:1.8rem;}
+.theme-toggle{cursor:pointer;background:none;border:2px solid #fff;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#fff;transition:0.3s;}
+.theme-toggle:hover{background:#fff;color:#ff8c00;}
+main{padding:30px;max-width:900px;margin:auto;text-align:right;}
+.note{color:red;font-size:1.1rem;text-align:center;margin-bottom:20px;}
+.sentence-box{background:rgba(255,140,0,0.1);border-radius:15px;padding:15px;margin:15px 0;box-shadow:0 0 15px rgba(0,0,0,0.1);transition:0.5s;opacity:0;transform:translateY(20px);}
+.sentence-box.show{opacity:1;transform:translateY(0);}
+.word-btn{background:#ff8c00;color:white;border:none;padding:8px 15px;border-radius:8px;margin:5px;cursor:pointer;transition:0.3s;}
+.word-btn:hover{background:#e07b00;transform:scale(1.05);}
+.user-selection{min-height:40px;margin:10px 0;padding:10px;border:2px dashed #ff8c00;border-radius:10px;background:rgba(255,140,0,0.05);}
+.check-btn{background:#6c63ff;color:white;border:none;padding:12px 30px;border-radius:10px;font-size:1.1rem;cursor:pointer;transition:0.3s;display:block;margin:20px auto;}
+.check-btn:hover{background:#5848e0;transform:scale(1.05);}
+.next-btn{background:#32cd32;color:white;border:none;padding:12px 30px;border-radius:10px;font-size:1.1rem;cursor:pointer;transition:0.3s;display:block;margin:30px auto;}
+.next-btn:hover{background:#2aa52a;transform:scale(1.05);}
+.correct{background:#32cd32;color:white;}
+.wrong{background:#ff4d4d;color:white;}
+.correct-order{margin-top:10px;background:rgba(50,205,50,0.2);padding:8px;border-radius:8px;}
+</style>
+</head>
+<body class="light">
+<header>
+<h1>Word Way - الدرس الحادي عشر: تركيب الجمل</h1>
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+<p class="note">لأجلك يا <span id="userName"></span>, تعلم تركيب الجمل بطريقة صحيحة!</p>
+
+<div id="sentencesContainer"></div>
+
+<div id="endSection" style="display:none;text-align:center;">
+  <p>تهانينا! أنهيت جميع الجمل.</p>
+  <button class="next-btn" onclick="goNextLesson()">➡️ الدرس الثاني عشر</button>
+</div>
+
+<script>
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){
+  body.className=savedTheme;
+  toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';
+}
+toggle.addEventListener('click',()=>{
+  if(body.classList.contains('light')){
+    body.classList.replace('light','dark');
+    toggle.textContent='☀️ الوضع الفاتح';
+    localStorage.setItem('theme','dark');
+  }else{
+    body.classList.replace('dark','light');
+    toggle.textContent='🌙 الوضع الغامق';
+    localStorage.setItem('theme','light');
+  }
+});
+
+document.getElementById('userName').textContent = localStorage.getItem('userName')||'صديقي';
+
+// الجمل مع الكلمات الصحيحة
+const sentences=[
+  {words:['I','am','going','to','school'],ar:'أنا ذاهب إلى المدرسة'},
+  {words:['She','is','reading','a','book'],ar:'هي تقرأ كتاباً'},
+  {words:['They','are','playing','football'],ar:'هم يلعبون كرة القدم'},
+  {words:['We','went','to','the','market'],ar:'ذهبنا إلى السوق'},
+  {words:['He','is','watching','TV'],ar:'هو يشاهد التلفاز'}
+];
+
+const container=document.getElementById('sentencesContainer');
+
+sentences.forEach((s,i)=>{
+  const div=document.createElement('div');
+  div.className='sentence-box';
+  
+  let shuffled=[...s.words].sort(()=>Math.random()-0.5);
+  let buttonsHTML='';
+  shuffled.forEach(word=>{
+    buttonsHTML+=`<button class="word-btn" data-word="${word}" onclick="selectWord(this)">${word}</button>`;
+  });
+
+  div.innerHTML=`<p>ركب الجملة التالية بالترتيب الصحيح:</p>
+    <div class="user-selection" id="selection${i}"></div>
+    <div id="buttons${i}">${buttonsHTML}</div>
+    <button class="check-btn" onclick="checkSentence(${i})">تحقق من الجملة</button>
+    <div class="correct-order" id="correct${i}" style="display:none;">الترتيب الصحيح: ${s.words.join(' ')}</div>
+    <p><small>الترجمة: ${s.ar}</small></p>`;
+  
+  container.appendChild(div);
+  setTimeout(()=>{div.classList.add('show');},i*150);
+});
+
+function selectWord(el){
+  const sentenceDiv=el.closest('.sentence-box');
+  const selDiv=sentenceDiv.querySelector('.user-selection');
+
+  const existingBtn=Array.from(selDiv.children).find(b=>b.dataset.word===el.dataset.word);
+  if(existingBtn){
+    selDiv.removeChild(existingBtn);
+    el.style.display='inline-block';
+    return;
+  }
+
+  const btn=document.createElement('button');
+  btn.className='word-btn';
+  btn.textContent=el.dataset.word;
+  btn.dataset.word=el.dataset.word;
+  btn.onclick=()=>{btn.remove(); el.style.display='inline-block';}
+  selDiv.appendChild(btn);
+
+  el.style.display='none';
+}
+
+function checkSentence(index){
+  const sentenceDiv=document.querySelectorAll('.sentence-box')[index];
+  const selected=Array.from(sentenceDiv.querySelector('.user-selection').children).map(b=>b.textContent);
+  const correct=sentences[index].words;
+  const checkBtn=sentenceDiv.querySelector('.check-btn');
+  const correctDiv=sentenceDiv.querySelector(`#correct${index}`);
+  
+  if(selected.join(' ')===correct.join(' ')){
+    checkBtn.classList.add('correct');
+    checkBtn.textContent='✅ صحيح!';
+    correctDiv.style.display='block';
+
+    const utter=new SpeechSynthesisUtterance(selected.join(' '));
+    utter.lang='en-US';
+    speechSynthesis.speak(utter);
+
+    if(index===sentences.length-1){
+      document.getElementById('endSection').style.display='block';
+    }
+
+  }else{
+    checkBtn.classList.remove('correct');
+    checkBtn.classList.add('wrong');
+    checkBtn.textContent='❌ خطأ! حاول مجدداً';
+    // يظل المستخدم قادر على إعادة ترتيب الجملة
+  }
+}
+
+function goNextLesson(){
+  window.location.href='lessonw12.html';
+}
+</script>
+</body>
+</html>

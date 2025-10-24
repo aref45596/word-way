@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Way - المستوى المتوسط</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+
+    body{transition:background 0.5s,color 0.5s;}
+    body.light{background:#faf9ff;color:#333;}
+    body.dark{background:#0f0f17;color:#f5f5f5;}
+
+    header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:linear-gradient(135deg,#a78bfa,#c084fc);color:white;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+    h1{font-size:1.8rem;}
+
+    .theme-toggle{cursor:pointer;background:none;border:2px solid #fff;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#fff;transition:0.3s;}
+    .theme-toggle:hover{background:#fff;color:#a78bfa;}
+
+    main{text-align:center;padding:50px 20px;}
+
+    .form-box{display:inline-block;padding:30px;border-radius:20px;background:rgba(167,139,250,0.1);box-shadow:0 0 20px rgba(0,0,0,0.1);transition:0.3s;}
+    body.dark .form-box{background:rgba(167,139,250,0.15);}
+    .form-box input{display:block;margin:15px auto;padding:10px;border-radius:10px;border:1px solid #a78bfa;font-size:1rem;width:250px;text-align:center;outline:none;}
+    .form-box input:focus{box-shadow:0 0 10px #a78bfa;}
+    .start-btn{background:#a78bfa;color:#fff;border:none;border-radius:10px;padding:12px 30px;font-size:1.1rem;cursor:pointer;transition:0.3s;}
+    .start-btn:hover{background:#8b5cf6;transform:scale(1.05);}
+
+    /* قائمة الدروس */
+    .lessons-container{display:none;margin-top:30px;max-width:700px;margin-inline:auto;}
+    .lesson-box{background:rgba(255,255,255,0.7);border:2px solid #c084fc;border-radius:15px;margin:15px 0;padding:15px 20px;text-align:right;display:flex;justify-content:space-between;align-items:center;transition:0.3s;}
+    .lesson-box:hover{transform:scale(1.03);box-shadow:0 4px 20px rgba(0,0,0,0.1);}
+    body.dark .lesson-box{background:rgba(255,255,255,0.05);border-color:#a78bfa;}
+
+    .lesson-info{flex:1;padding-right:10px;}
+    .lesson-title{font-size:1.3rem;color:#6b21a8;}
+    .lesson-desc{font-size:1rem;color:#555;}
+    body.dark .lesson-desc{color:#bbb;}
+
+    .lesson-btn{background:linear-gradient(135deg,#a78bfa,#c084fc);color:#fff;border:none;border-radius:10px;padding:10px 20px;cursor:pointer;transition:0.3s;}
+    .lesson-btn:hover{background:linear-gradient(135deg,#8b5cf6,#a855f7);transform:scale(1.05);}
+
+    .exam-btn{margin-top:30px;background:linear-gradient(135deg,#ec4899,#f472b6);color:#fff;border:none;border-radius:12px;padding:15px 35px;font-size:1.2rem;cursor:pointer;transition:0.3s;}
+    .exam-btn:hover{transform:scale(1.05);background:linear-gradient(135deg,#db2777,#f43f5e);}
+  </style>
+</head>
+<body class="light">
+
+  <header>
+    <h1>Word Way - المستوى المتوسط</h1>
+    <button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+  </header>
+
+  <main>
+    <div id="welcomeSection">
+      <h2 style="color:#a78bfa;">ابدأ رحلتك الجديدة 🌟</h2>
+      <div class="form-box">
+        <label>اسمك:</label>
+        <input type="text" id="name" placeholder="اكتب اسمك هنا">
+
+        <label>عمرك (اختياري):</label>
+        <input type="number" id="age" placeholder="عمرك">
+
+        <button class="start-btn" onclick="startLearning()">ابدأ التعلم</button>
+      </div>
+    </div>
+
+    <div id="lessonsSection" class="lessons-container">
+      <h2 style="color:#6b21a8;margin-bottom:20px;">مرحباً <span id="userNameShow"></span> 👋، إليك دروس المستوى المتوسط:</h2>
+
+      <div class="lesson-box">
+        <div class="lesson-info">
+          <div class="lesson-title">الدرس الأول</div>
+          <div class="lesson-desc">استمع إلى الجمل الآتية مع نسخها ثلاثة مرات.</div>
+        </div>
+        <button class="lesson-btn" onclick="openLesson('lessonm1.html')">ابدأ</button>
+      </div>
+
+      <div class="lesson-box">
+        <div class="lesson-info">
+          <div class="lesson-title">الدرس الثاني</div>
+          <div class="lesson-desc">بعد استماعك للجمل ونسخها، استمع للكلمات الآتية واحفظها.</div>
+        </div>
+        <button class="lesson-btn" onclick="openLesson('lessonm2.html')">ابدأ</button>
+      </div>
+
+      <div class="lesson-box">
+        <div class="lesson-info">
+          <div class="lesson-title">الدرس الثالث</div>
+          <div class="lesson-desc">حسناً يا <span id="userName2"></span>، أنت الآن مستعد لامتحان صغير.</div>
+        </div>
+        <button class="lesson-btn" onclick="openLesson('lessonm3.html')">ابدأ</button>
+      </div>
+
+      <div class="lesson-box">
+        <div class="lesson-info">
+          <div class="lesson-title">الدرس الرابع</div>
+          <div class="lesson-desc">استمع إلى الفقرة الآتية مع معرفة الكلمات المهمة بتلك الفقرة.</div>
+        </div>
+        <button class="lesson-btn" onclick="openLesson('lessonm4.html')">ابدأ</button>
+      </div>
+
+      <div class="lesson-box">
+        <div class="lesson-info">
+          <div class="lesson-title">الدرس الخامس</div>
+          <div class="lesson-desc">أنت الآن في آخر درس، احفظ بعض الكلمات لكي تكون مستعداً للامتحان النهائي.</div>
+        </div>
+        <button class="lesson-btn" onclick="openLesson('lessonm5.html')">ابدأ</button>
+      </div>
+
+      <button class="exam-btn" onclick="openLesson('finalExam.html')">🎓 الامتحان النهائي</button>
+    </div>
+  </main>
+
+  <script>
+    const body=document.body;
+    const toggle=document.getElementById('themeToggle');
+    const savedTheme=localStorage.getItem('theme');
+    if(savedTheme){body.className=savedTheme;toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';}
+
+    toggle.addEventListener('click',()=>{
+      body.classList.toggle('dark');
+      const isDark=body.classList.contains('dark');
+      toggle.textContent=isDark?'☀️ الوضع الفاتح':'🌙 الوضع الغامق';
+      localStorage.setItem('theme',isDark?'dark':'light');
+    });
+
+    function startLearning(){
+      const name=document.getElementById('name').value.trim();
+      const age=document.getElementById('age').value.trim();
+      if(!name){alert('يرجى إدخال اسمك أولاً.');return;}
+
+      localStorage.setItem('userName',name);
+      localStorage.setItem('userAge',age||'غير محدد');
+
+      document.getElementById('welcomeSection').style.display='none';
+      document.getElementById('lessonsSection').style.display='block';
+      document.getElementById('userNameShow').textContent=name;
+      document.getElementById('userName2').textContent=name;
+    }
+
+    function openLesson(page){window.location.href=page;}
+  </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - الدرس التاسع: كلمات وجمل جديدة</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{transition:0.4s;background:#fff;color:#222;}
+body.dark{background:#121212;color:#f5f5f5;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:#ff6347;color:white;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+h1{font-size:1.8rem;}
+.theme-toggle{cursor:pointer;background:none;border:2px solid #fff;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#fff;transition:0.3s;}
+.theme-toggle:hover{background:#fff;color:#ff6347;}
+main{padding:30px;max-width:900px;margin:auto;text-align:right;}
+.word-box,.sentence-box{background:rgba(255,99,71,0.1);border-radius:15px;padding:15px;margin:10px 0;box-shadow:0 0 15px rgba(0,0,0,0.1);transition:0.3s;}
+.word-box:hover,.sentence-box:hover{background:rgba(255,99,71,0.2);}
+.word-text,.sentence-text{font-size:1.2rem;margin-bottom:10px;}
+.word-btn,.sentence-btn{background:#ff6347;color:white;border:none;padding:8px 15px;border-radius:8px;cursor:pointer;transition:0.3s;margin-left:10px;}
+.word-btn:hover,.sentence-btn:hover{background:#e5533d;transform:scale(1.05);}
+.next-btn{background:#6c63ff;color:white;border:none;padding:12px 30px;border-radius:10px;font-size:1.1rem;cursor:pointer;transition:0.3s;display:block;margin:30px auto;}
+.next-btn:hover{background:#5848e0;transform:scale(1.05);}
+</style>
+</head>
+<body class="light">
+<header>
+<h1>Word Way - الدرس التاسع: كلمات وجمل جديدة</h1>
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+<p class="note">لأجلك يا <span id="userName"></span> , استمتع بتعلم الكلمات والجمل الجديدة!</p>
+
+<div id="wordsContainer"></div>
+<div id="sentencesContainer"></div>
+
+<!-- زر الدرس العاشر -->
+<button class="next-btn" onclick="goNextLesson()">➡️ الدرس العاشر</button>
+</main>
+
+<script>
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){
+  body.className=savedTheme;
+  toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';
+}
+toggle.addEventListener('click',()=>{
+  if(body.classList.contains('light')){
+    body.classList.replace('light','dark');
+    toggle.textContent='☀️ الوضع الفاتح';
+    localStorage.setItem('theme','dark');
+  }else{
+    body.classList.replace('dark','light');
+    toggle.textContent='🌙 الوضع الغامق';
+    localStorage.setItem('theme','light');
+  }
+});
+
+// عرض اسم المستخدم
+document.getElementById('userName').textContent = localStorage.getItem('userName')||'صديقي';
+
+// الكلمات الجديدة
+const words=[
+  {en:'river',ar:'نهر'},
+  {en:'mountain',ar:'جبل'},
+  {en:'forest',ar:'غابة'},
+  {en:'bridge',ar:'جسر'},
+  {en:'cloud',ar:'سحابة'},
+  {en:'island',ar:'جزيرة'},
+  {en:'desert',ar:'صحراء'},
+  {en:'ocean',ar:'محيط'},
+  {en:'garden',ar:'حديقة'},
+  {en:'castle',ar:'قلعة'},
+  {en:'train',ar:'قطار'},
+  {en:'plane',ar:'طائرة'},
+  {en:'street',ar:'شارع'},
+  {en:'window',ar:'نافذة'},
+  {en:'door',ar:'باب'}
+];
+
+const container=document.getElementById('wordsContainer');
+words.forEach(word=>{
+  const div=document.createElement('div');
+  div.className='word-box';
+  div.innerHTML=`<span class="word-text">${word.en} - ${word.ar}</span>
+    <button class="word-btn" onclick="speakWord('${word.en}')">🔊 نطق</button>`;
+  container.appendChild(div);
+});
+
+function speakWord(word){
+  const utter=new SpeechSynthesisUtterance(word);
+  utter.lang='en-US';
+  utter.rate=1;
+  speechSynthesis.speak(utter);
+}
+
+// الجمل مع الكلمات
+const sentences=[
+  {en:'The river flows under the bridge.',ar:'يتدفق النهر تحت الجسر.'},
+  {en:'I saw a mountain near the forest.',ar:'رأيت جبلًا بالقرب من الغابة.'},
+  {en:'The plane flies over the ocean.',ar:'تطير الطائرة فوق المحيط.'},
+  {en:'Our garden has a beautiful castle.',ar:'حديقتنا تحتوي على قلعة جميلة.'},
+  {en:'The train passed through the desert.',ar:'مر القطار عبر الصحراء.'}
+];
+
+const sentContainer=document.getElementById('sentencesContainer');
+sentences.forEach(s=>{
+  const div=document.createElement('div');
+  div.className='sentence-box';
+  div.innerHTML=`<span class="sentence-text">${s.en}<br><small>${s.ar}</small></span>
+  <button class="sentence-btn" onclick="speakWord('${s.en}')">🔊 نطق الجملة</button>`;
+  sentContainer.appendChild(div);
+});
+
+// زر الدرس العاشر
+function goNextLesson(){
+  window.location.href='lessonw10.html';
+}
+</script>
+</body>
+</html>

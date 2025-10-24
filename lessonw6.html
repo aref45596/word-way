@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - الدرس السادس: تمرين الكتابة</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{transition:0.3s;background:#c9f7f5;color:#222;}
+body.dark{background:#121212;color:#f5f5f5;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:#20b2aa;color:white;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+body.dark header{background:#1a7b76;}
+h1{font-size:1.8rem;}
+.theme-toggle{cursor:pointer;background:none;border:2px solid #fff;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#fff;transition:0.3s;}
+.theme-toggle:hover{background:#fff;color:#20b2aa;}
+body.dark .theme-toggle:hover{color:#1a7b76;}
+main{padding:30px;max-width:900px;margin:auto;text-align:center;}
+.note{color:#ff5555;font-size:1.1rem;text-align:center;margin-bottom:20px;}
+body.dark .note{color:#ff8888;}
+.paragraph-box{background:#e8ffff;border-radius:15px;padding:20px;box-shadow:0 0 15px rgba(0,0,0,0.1);margin-bottom:20px;}
+body.dark .paragraph-box{background:#1b3c3b;}
+textarea{width:100%;height:150px;border-radius:10px;border:2px solid #20b2aa;padding:15px;font-size:1rem;resize:none;outline:none;transition:0.3s;color:#222;background:#f0ffff;}
+body.dark textarea{border-color:#1a7b76;color:#f5f5f5;background:#0b1c1b;}
+textarea:focus{border-color:#009999;box-shadow:0 0 8px rgba(0,150,150,0.4);}
+.btn{background:#20b2aa;color:white;border:none;padding:10px 25px;border-radius:10px;cursor:pointer;transition:0.3s;margin:10px;}
+.btn:hover{background:#1a908f;transform:scale(1.05);}
+body.dark .btn{background:#1a7b76;}
+body.dark .btn:hover{background:#17625f;}
+.timer{font-weight:bold;font-size:1.2rem;margin:10px 0;color:#ff4444;}
+body.dark .timer{color:#ff7777;}
+.progress-bar{width:0;height:12px;border-radius:10px;margin:10px auto;background:linear-gradient(to right, #32cd32, #1e90ff);transition:width 1s;}
+.words-box{margin-top:20px;text-align:center;}
+.word{display:inline-block;background:#b2f0ea;padding:10px 15px;border-radius:12px;margin:8px;box-shadow:0 0 8px rgba(0,0,0,0.1);}
+body.dark .word{background:#1b3c3b;}
+.next-btn{background:#6c63ff;color:white;border:none;padding:12px 30px;border-radius:10px;font-size:1.1rem;cursor:pointer;transition:0.3s;display:block;margin:30px auto;}
+.next-btn:hover{background:#5848e0;transform:scale(1.05);}
+</style>
+</head>
+<body class="light">
+<header>
+<h1>Word Way - الدرس السادس: تمرين الكتابة</h1>
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+<p class="note">تمرين رائع يا <span id="userName"></span>! لديك 5 دقائق لنسخ الفقرة بدقة تامة. ⏰</p>
+
+<div class="paragraph-box" id="paragraphBox">
+<p id="paragraphText">
+Today is a bright day full of opportunities.  
+Learning new words helps us grow smarter every day.  
+Always remember, practice makes perfect!
+</p>
+<p style="margin-top:10px;color:#666;">اليوم يوم مشرق مليء بالفرص. تعلم كلمات جديدة يساعدنا على أن نصبح أذكى كل يوم. تذكّر دائماً أن الممارسة تصنع الكمال!</p>
+<button class="btn" onclick="speakParagraph()">🔊 نطق الفقرة</button>
+</div>
+
+<p class="timer" id="timer">الوقت المتبقي: 05:00</p>
+
+<textarea id="userInput" placeholder="اكتب الفقرة هنا بالضبط..."></textarea><br>
+<button class="btn" onclick="checkResult()">💯 حساب النتيجة</button>
+
+<div class="progress-bar" id="progressBar"></div>
+<p id="resultText" style="font-size:1.2rem;font-weight:bold;margin-top:10px;"></p>
+
+<div class="words-box">
+<h3>الكلمات المهمة في الفقرة:</h3>
+<div class="word">bright <button class="btn" onclick="speakWord('bright')">🔊</button></div>
+<div class="word">opportunities <button class="btn" onclick="speakWord('opportunities')">🔊</button></div>
+<div class="word">learning <button class="btn" onclick="speakWord('learning')">🔊</button></div>
+<div class="word">practice <button class="btn" onclick="speakWord('practice')">🔊</button></div>
+</div>
+
+<button class="next-btn" onclick="goNextLesson()">➡️ الدرس السابع</button>
+</main>
+
+<script>
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){body.className=savedTheme;toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';}
+toggle.addEventListener('click',()=>{if(body.classList.contains('light')){body.classList.replace('light','dark');toggle.textContent='☀️ الوضع الفاتح';localStorage.setItem('theme','dark');}else{body.classList.replace('dark','light');toggle.textContent='🌙 الوضع الغامق';localStorage.setItem('theme','light');}});
+
+document.getElementById('userName').textContent = localStorage.getItem('userName')||'صديقي';
+
+let timeLeft=300; 
+const timerDisplay=document.getElementById('timer');
+const interval=setInterval(()=>{
+  timeLeft--;
+  let m=Math.floor(timeLeft/60), s=timeLeft%60;
+  timerDisplay.textContent=`الوقت المتبقي: ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if(timeLeft<=0){clearInterval(interval);alert("انتهى الوقت ⏰");checkResult();}
+},1000);
+
+function speakParagraph(){
+  const text=document.getElementById('paragraphText').textContent;
+  const utter=new SpeechSynthesisUtterance(text);
+  utter.lang='en-US';
+  utter.rate=1;
+  speechSynthesis.speak(utter);
+}
+
+function speakWord(word){
+  const utter=new SpeechSynthesisUtterance(word);
+  utter.lang='en-US';
+  speechSynthesis.speak(utter);
+}
+
+function checkResult(){
+  const original=document.getElementById('paragraphText').innerText.replace(/\s+/g,' ').trim().toLowerCase();
+  const userText=document.getElementById('userInput').value.replace(/\s+/g,' ').trim().toLowerCase();
+  const progress=document.getElementById('progressBar');
+  const result=document.getElementById('resultText');
+
+  progress.style.width='0';
+  let progressValue=0;
+  const anim=setInterval(()=>{
+    progressValue+=2;
+    progress.style.width=progressValue+'%';
+    if(progressValue>=100) clearInterval(anim);
+  },20);
+
+  let score=0;
+  const originalWords=original.split(' ');
+  const userWords=userText.split(' ');
+  originalWords.forEach((w,i)=>{if(userWords[i]===w)score++;});
+  const percent=Math.floor((score/originalWords.length)*100);
+  setTimeout(()=>{result.textContent=`نتيجتك: ${percent}% 🎯`;},1100);
+}
+
+function goNextLesson(){window.location.href='lessonw7.html';}
+</script>
+</body>
+</html>

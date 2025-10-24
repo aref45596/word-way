@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Way - الأرقام بالإنجليزية</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Cairo', sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top,#101020,#000);
+      color:#fff; min-height:100vh; padding:30px; display:flex; flex-direction:column; align-items:center;
+    }
+
+    header { text-align:center; margin-bottom:40px; }
+    header h1 { font-size:2rem; color:#0ff; text-shadow:0 0 10px #0ff,0 0 20px #0ff; }
+
+    .numbers { display:grid; grid-template-columns: repeat(auto-fill,minmax(120px,1fr)); gap:15px; max-width:900px; width:100%; }
+    .number-box {
+      background: rgba(0,255,255,0.1);
+      border-radius:12px;
+      padding:15px; text-align:center;
+      transition:0.3s; cursor:pointer;
+      display:flex; flex-direction:column; align-items:center;
+    }
+    .number-box:hover { background: rgba(0,255,255,0.3); transform:scale(1.05); }
+    .number-box span { display:block; font-size:1.5rem; margin-bottom:5px; }
+    .number-box small { font-size:1rem; color:#ccc; margin-bottom:10px; }
+    .number-box button {
+      padding:6px 12px; border:none; border-radius:8px;
+      background:#6c63ff; color:#fff; cursor:pointer;
+      font-size:0.9rem; transition:0.3s;
+    }
+    .number-box button:hover { background:#5848e0; transform:scale(1.05); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Word Way - الأرقام بالإنجليزية</h1>
+  </header>
+
+  <main class="numbers" id="numbersContainer">
+    <!-- الأرقام سيتم توليدها بواسطة JS -->
+  </main>
+
+  <script>
+    const numbersContainer = document.getElementById('numbersContainer');
+
+    const numbers = [
+      "zero","one","two","three","four","five","six","seven","eight","nine",
+      "ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen",
+      "twenty","twenty-one","twenty-two","twenty-three","twenty-four","twenty-five","twenty-six","twenty-seven","twenty-eight","twenty-nine",
+      "thirty","thirty-one","thirty-two","thirty-three","thirty-four","thirty-five","thirty-six","thirty-seven","thirty-eight","thirty-nine",
+      "forty","forty-one","forty-two","forty-three","forty-four","forty-five","forty-six","forty-seven","forty-eight","forty-nine",
+      "fifty","fifty-one","fifty-two","fifty-three","fifty-four","fifty-five","fifty-six","fifty-seven","fifty-eight","fifty-nine",
+      "sixty","sixty-one","sixty-two","sixty-three","sixty-four","sixty-five","sixty-six","sixty-seven","sixty-eight","sixty-nine",
+      "seventy","seventy-one","seventy-two","seventy-three","seventy-four","seventy-five","seventy-six","seventy-seven","seventy-eight","seventy-nine",
+      "eighty","eighty-one","eighty-two","eighty-three","eighty-four","eighty-five","eighty-six","eighty-seven","eighty-eight","eighty-nine",
+      "ninety","ninety-one","ninety-two","ninety-three","ninety-four","ninety-five","ninety-six","ninety-seven","ninety-eight","ninety-nine","one hundred"
+    ];
+
+    const arabicNumbers = [
+      "زيرو","ون","تو","ثري","فور","فايف","سكس","سيفن","إيت","ناين",
+      "تين","إليفن","تويلف","ثيرتين","فورتيين","فيفتين","سكستين","سفنتين","ايتين","ناينتين",
+      "توينتي","تونتي ون","تونتي تو","تونتي ثري","تونتي فور","تونتي فايف","تونتي سكس","تونتي سيفن","تونتي إيت","تونتي ناين",
+      "ثيرتي","ثيرتي ون","ثيرتي تو","ثيرتي ثري","ثيرتي فور","ثيرتي فايف","ثيرتي سكس","ثيرتي سيفن","ثيرتي إيت","ثيرتي ناين",
+      "فورتي","فورتي ون","فورتي تو","فورتي ثري","فورتي فور","فورتي فايف","فورتي سكس","فورتي سيفن","فورتي إيت","فورتي ناين",
+      "فيفتي","فيفتي ون","فيفتي تو","فيفتي ثري","فيفتي فور","فيفتي فايف","فيفتي سكس","فيفتي سيفن","فيفتي إيت","فيفتي ناين",
+      "سيكستي","سيكستي ون","سيكستي تو","سيكستي ثري","سيكستي فور","سيكستي فايف","سيكستي سكس","سيكستي سيفن","سيكستي إيت","سيكستي ناين",
+      "سيفنتي","سيفنتي ون","سيفنتي تو","سيفنتي ثري","سيفنتي فور","سيفنتي فايف","سيفنتي سكس","سيفنتي سيفن","سيفنتي إيت","سيفنتي ناين",
+      "إيتي","إيتي ون","إيتي تو","إيتي ثري","إيتي فور","إيتي فايف","إيتي سكس","إيتي سيفن","إيتي إيت","إيتي ناين",
+      "ناينتي","ناينتي ون","ناينتي تو","ناينتي ثري","ناينتي فور","ناينتي فايف","ناينتي سكس","ناينتي سيفن","ناينتي إيت","ناينتي ناين",
+      "ون هاندرند"
+    ];
+
+    numbers.forEach((num, index) => {
+      const div = document.createElement('div');
+      div.className = 'number-box';
+      div.innerHTML = `
+        <span>${index}</span>
+        <small>${arabicNumbers[index]}</small>
+        <button onclick="speakNumber('${num}')">🔊 نطق</button>
+      `;
+      numbersContainer.appendChild(div);
+    });
+
+    function speakNumber(number){
+      const utterance = new SpeechSynthesisUtterance(number);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.8; // بطيء وواضح
+      speechSynthesis.speak(utterance);
+    }
+  </script>
+</body>
+</html>

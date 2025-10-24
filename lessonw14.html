@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Way - الدرس الرابع عشر</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo',sans-serif;}
+body{transition:0.3s;background:#fff;color:#222;}
+body.dark{background:#121212;color:#f5f5f5;}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;background:#6c63ff;color:white;box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+h1{font-size:1.8rem;}
+.theme-toggle{cursor:pointer;background:none;border:2px solid #fff;border-radius:25px;padding:6px 14px;font-size:0.9rem;color:#fff;transition:0.3s;}
+.theme-toggle:hover{background:#fff;color:#6c63ff;}
+main{padding:30px;max-width:900px;margin:auto;text-align:right;}
+.paragraph-box{background:rgba(108,99,255,0.1);padding:20px;border-radius:15px;margin-bottom:20px;}
+.word-highlight{background:#ffeb3b;color:#222;padding:2px;border-radius:4px;}
+button{cursor:pointer;transition:0.3s;}
+.listen-btn{background:#6c63ff;color:#fff;border:none;padding:10px 20px;border-radius:10px;margin:5px;}
+.listen-btn:hover{background:#5848e0;}
+.game-btn{background:#32cd32;color:#fff;border:none;padding:8px 16px;border-radius:8px;margin:5px;}
+.game-btn:hover{background:#2aa52a;}
+.next-btn{background:#ff7f50;color:#fff;border:none;padding:12px 30px;border-radius:10px;font-size:1.1rem;cursor:pointer;transition:0.3s;display:block;margin:20px auto;}
+.next-btn:hover{background:#e0663f;}
+.options-box{margin-top:20px;}
+.option-btn{background:#6c63ff;color:#fff;border:none;padding:10px 20px;border-radius:10px;margin:5px;}
+.option-btn:hover{background:#5848e0;}
+</style>
+</head>
+<body class="light">
+<header>
+<h1>Word Way - الدرس الرابع عشر</h1>
+<button id="themeToggle" class="theme-toggle">🌙 الوضع الغامق</button>
+</header>
+
+<main>
+<h2>مرحباً <span id="userName"></span>! اقرأ الفقرة التالية بعناية:</h2>
+
+<div class="paragraph-box" id="paragraphBox">
+  <p id="paragraphText">
+    <span>Learning</span> <span>English</span> <span>opens</span> <span>many</span> <span>opportunities</span> <span>for</span> <span>people</span> <span>around</span> <span>the</span> <span>world</span>.
+    <span>It</span> <span>helps</span> <span>you</span> <span>communicate</span> <span>with</span> <span>others</span> <span>and</span> <span>understand</span> <span>different</span> <span>cultures</span>.
+    <span>By</span> <span>practicing</span> <span>daily</span>, <span>your</span> <span>vocabulary</span> <span>and</span> <span>grammar</span> <span>will</span> <span>improve</span>.
+    <span>Reading</span> <span>books</span> <span>and</span> <span>watching</span> <span>videos</span> <span>in</span> <span>English</span> <span>are</span> <span>very</span> <span>helpful</span>.
+    <span>You</span> <span>can</span> <span>also</span> <span>practice</span> <span>speaking</span> <span>with</span> <span>friends</span> <span>or</span> <span>online</span>.
+    <span>Do</span> <span>not</span> <span>be</span> <span>afraid</span> <span>to</span> <span>make</span> <span>mistakes</span> <span>because</span> <span>they</span> <span>help</span> <span>you</span> <span>learn</span>.
+    <span>Stay</span> <span>motivated</span> <span>and</span> <span>practice</span> <span>every</span> <span>day</span> <span>for</span> <span>the</span> <span>best</span> <span>results</span>.
+    <span>Remember</span> <span>that</span> <span>learning</span> <span>English</span> <span>is</span> <span>a</span> <span>journey</span> <span>and</span> <span>you</span> <span>will</span> <span>get</span> <span>better</span> <span>step</span> <span>by</span> <span>step</span>.
+  </p>
+  <button class="listen-btn" onclick="speakParagraph()">🔊 استمع للفقرة</button>
+</div>
+
+<h3>لعبة الكلمات:</h3>
+<p>اختر الكلمات المهمة لتكوين جمل صحيحة:</p>
+<div class="options-box" id="gameBox"></div>
+
+<button class="next-btn" onclick="goNextLesson()">➡️ الدرس الخامس عشر</button>
+</main>
+
+<script>
+const body=document.body;
+const toggle=document.getElementById('themeToggle');
+const savedTheme=localStorage.getItem('theme');
+if(savedTheme){body.className=savedTheme;toggle.textContent=savedTheme==='light'?'🌙 الوضع الغامق':'☀️ الوضع الفاتح';}
+toggle.addEventListener('click',()=>{
+  if(body.classList.contains('light')){
+    body.classList.replace('light','dark');toggle.textContent='☀️ الوضع الفاتح';localStorage.setItem('theme','dark');
+  } else {
+    body.classList.replace('dark','light');toggle.textContent='🌙 الوضع الغامق';localStorage.setItem('theme','light');
+  }
+});
+
+document.getElementById('userName').textContent = localStorage.getItem('userName')||'صديقي';
+
+const paragraphText = document.getElementById('paragraphText');
+const paragraph = paragraphText.querySelectorAll('span');
+let utter = null;
+let currentWordIndex = 0;
+
+function speakParagraph(){
+  if(utter && speechSynthesis.speaking){
+    speechSynthesis.cancel();
+    paragraph.forEach(span => span.classList.remove('word-highlight'));
+    currentWordIndex = 0;
+    return;
+  }
+  utter = new SpeechSynthesisUtterance(paragraphText.innerText);
+  utter.lang = 'en-US';
+  utter.rate = 1.1;
+  speechSynthesis.speak(utter);
+
+  utter.onboundary = function(event){
+    if(currentWordIndex<paragraph.length){
+      paragraph.forEach(span=>span.classList.remove('word-highlight'));
+      paragraph[currentWordIndex].classList.add('word-highlight');
+      currentWordIndex++;
+    }
+  }
+}
+
+// لعبة الكلمات المهمة
+const gameWords = ['Learning','English','opportunities','practice','improve','vocabulary','grammar'];
+const gameBox = document.getElementById('gameBox');
+gameWords.forEach(word=>{
+  const btn = document.createElement('button');
+  btn.className='option-btn';
+  btn.textContent=word;
+  btn.onclick = ()=>{
+    alert('اخترت الكلمة: ' + word);
+  };
+  gameBox.appendChild(btn);
+});
+
+function goNextLesson(){window.location.href='lessonw15.html';}
+</script>
+</body>
+</html>
